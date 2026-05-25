@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>PopRuaJud - Mulheres Guerreiras | Sistema de Triagem</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="16x16" href="iconemulher.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="iconemulher.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="iconemulher.png">
+    <link rel="shortcut icon" href="iconemulher.png">
+    <link rel="apple-touch-icon" href="iconemulher.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#7A4895">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PopRuaJud">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(145deg, #f5f0fa 0%, #e8e0f0 100%);
+            min-height: 100vh;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+        .header {
+            background: linear-gradient(135deg, #ffffff 0%, #faf5ff 100%);
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(85, 30, 117, 0.12);
+            height: 80px;
+            overflow: visible;
+        }
+        .logo-area { flex: 1; display: flex; align-items: center; height: 100%; }
+        .logo-area img { height: 130px; width: auto; max-width: 100%; object-fit: contain; transition: transform 0.3s ease; margin-top: 10px; }
+        .logo-area img:hover { transform: scale(1.02); }
+        .btn-admin {
+            background: linear-gradient(135deg, #7A4895, #551E75);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(85, 30, 117, 0.3);
+        }
+        .btn-admin:hover { transform: translateY(-2px); background: linear-gradient(135deg, #8a5aa3, #6a2a8a); }
+        .main-container { display: flex; gap: 24px; padding: 28px 32px; height: calc(100vh - 80px); }
+        .family-tree {
+            width: 38%;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 24px;
+            overflow-y: auto;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            border: 1px solid rgba(170, 141, 203, 0.2);
+        }
+        .search-box input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e9d5ff;
+            border-radius: 48px;
+            background: #fefcff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .search-box input:focus { border-color: #AA8DCB; box-shadow: 0 0 0 3px rgba(170, 141, 203, 0.2); }
+        .search-results {
+            background: white;
+            border-radius: 20px;
+            margin-top: 8px;
+            max-height: 260px;
+            overflow-y: auto;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #e9d5ff;
+        }
+        .search-results.active { display: block; }
+        .search-item { padding: 12px 18px; cursor: pointer; border-bottom: 1px solid #f3e8ff; color: #2d1b4e; font-weight: 500; }
+        .search-item:hover { background: #faf5ff; color: #7A4895; }
+        .btn-not-registered {
+            width: 100%;
+            background: #f3e8ff;
+            color: #7A4895;
+            border: 2px dashed #AA8DCB;
+            padding: 12px;
+            border-radius: 48px;
+            margin-top: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-not-registered:hover { background: #e9d5ff; transform: scale(1.01); }
+        .mother-node {
+            background: linear-gradient(135deg, #faf5ff, #ffffff);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border-left: 5px solid #AA8DCB;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .member-card, .child-card {
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fefcff;
+            border-radius: 16px;
+            padding: 10px 16px;
+            border: 1px solid #e9d5ff;
+        }
+        .member-card:hover, .child-card:hover { background: #f3e8ff; transform: translateX(6px); border-color: #c084fc; }
+        .member-card.selected, .child-card.selected { background: linear-gradient(135deg, #7A4895, #551E75); color: white; border-color: #7A4895; }
+        .member-name { font-weight: 700; color: #2d1b4e; }
+        .member-card.selected .member-name, .child-card.selected .member-name { color: white; }
+        .member-info { font-size: 0.7rem; color: #7A4895; margin-top: 4px; }
+        .children-container { margin-left: 30px; padding-left: 20px; border-left: 2px dashed #AA8DCB; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .btn-finalizar {
+            width: 100%;
+            background: #551E75;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 44px;
+            margin-top: 28px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-finalizar:hover { background: #7A4895; }
+        .btn-edit-family {
+            width: 100%;
+            background: #7A4895;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 44px;
+            margin-top: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-edit-family:hover { background: #551E75; }
+        .attendance-area {
+            width: 62%;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 28px;
+            overflow-y: auto;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            border: 1px solid rgba(170, 141, 203, 0.2);
+        }
+        .attendance-header h2 { color: #551E75; font-size: 1.5rem; margin-bottom: 8px; }
+        .attendance-header p { color: #7A4895; margin-bottom: 20px; }
+        .service-row {
+            background: #faf5ff;
+            padding: 12px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            border: 1px solid #e9d5ff;
+        }
+        .service-row select { flex: 1; padding: 10px; border: 2px solid #e9d5ff; border-radius: 20px; background: white; cursor: pointer; }
+        .service-row select:focus { outline: none; border-color: #7A4895; }
+        .service-row select:disabled { background: #f5f5f5; cursor: not-allowed; opacity: 0.7; }
+        .btn-remove-service { background: #dc2626; color: white; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer; font-weight: 600; }
+        .btn-remove-service:disabled { background: #999; cursor: not-allowed; }
+        .btn-remove-service:hover:not(:disabled) { background: #b91c1c; }
+        .btn-add-row { background: #f3e8ff; color: #7A4895; border: 2px dashed #AA8DCB; padding: 12px; border-radius: 40px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 8px; }
+        .btn-add-row:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-add-row:hover:not(:disabled) { background: #e9d5ff; }
+        .services-container { margin-bottom: 24px; max-height: 400px; overflow-y: auto; }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .modal-container {
+            background: white;
+            border-radius: 32px;
+            padding: 32px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-top: 5px solid #AA8DCB;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        .modal-container h3 { color: #551E75; margin-bottom: 24px; font-size: 1.5rem; }
+        .modal-container .form-group { margin-bottom: 20px; }
+        .modal-container .form-group label { color: #7A4895; font-weight: 700; margin-bottom: 8px; display: block; }
+        .modal-container .form-group input, .modal-container .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: #fefcff;
+            border: 2px solid #e9d5ff;
+            border-radius: 24px;
+            color: #2d1b4e;
+            font-weight: 500;
+        }
+        .modal-buttons { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+        .btn-primary { background: #7A4895; color: white; border: none; padding: 10px 24px; border-radius: 30px; font-weight: 600; cursor: pointer; }
+        .btn-primary:hover { background: #551E75; }
+        .btn-secondary { background: #cbd5e1; color: #2d1b4e; border: none; padding: 10px 24px; border-radius: 30px; font-weight: 600; cursor: pointer; }
+        .btn-secondary:hover { background: #b0bec5; }
+        .btn-danger { background: #dc2626; color: white; border: none; padding: 10px 24px; border-radius: 30px; font-weight: 600; cursor: pointer; }
+        .btn-danger:hover { background: #b91c1c; }
+        .child-row { background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+        .child-row-header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .child-row-header input[type="text"], .child-row-header input[type="number"] { flex: 1; min-width: 110px; }
+        .child-skip-label { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: #7A4895; cursor: pointer; white-space: nowrap; user-select: none; }
+        .child-skip-label input[type="checkbox"] { accent-color: #7A4895; width: 14px; height: 14px; cursor: pointer; }
+        .child-extra-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ddd6fe; }
+        .btn-remove-child { background: #dc2626; color: white; border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; flex-shrink: 0; }
+        .btn-add-child { background: #f3e8ff; color: #7A4895; border: none; padding: 8px 16px; border-radius: 30px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+        @media (max-width: 500px) { .child-extra-fields { grid-template-columns: 1fr; } }
+        .stats-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+        .stat-card { background: #faf5ff; border-radius: 24px; padding: 20px; flex: 1; min-width: 300px; border: 1px solid #e9d5ff; }
+        .stat-card h3 { color: #7A4895; margin-bottom: 16px; border-bottom: 2px solid #e9d5ff; padding-bottom: 8px; }
+        .bar-chart { background: #e9d5ff; border-radius: 20px; height: 32px; margin: 8px 0; overflow: hidden; }
+        .bar-fill { background: linear-gradient(90deg, #7A4895, #AA8DCB); height: 100%; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; color: white; font-weight: bold; font-size: 0.8rem; }
+        .service-list { margin-top: 16px; max-height: 200px; overflow-y: auto; }
+        .service-item-stat { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e9d5ff; font-size: 0.85rem; }
+        .families-container { background: #faf5ff; border-radius: 24px; padding: 20px; margin-top: 20px; border: 1px solid #e9d5ff; }
+        .family-detail-card { background: white; border-radius: 20px; padding: 16px; margin-bottom: 16px; border-left: 4px solid #AA8DCB; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; transition: all 0.2s; }
+        .family-detail-card:hover { transform: translateX(4px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .family-detail-card h4 { color: #551E75; margin-bottom: 12px; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center; }
+        .expand-icon { font-size: 1.2rem; color: #7A4895; }
+        .family-expandable { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e9d5ff; }
+        .family-expandable.show { display: block; }
+        .member-detail { margin-left: 20px; padding: 8px 0; border-bottom: 1px solid #f3e8ff; }
+        .member-detail strong { color: #7A4895; }
+        .services-list-small { margin-left: 20px; font-size: 0.85rem; color: #4a5568; }
+        .action-buttons-fam { display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end; }
+        .organ-card { background: #faf5ff; margin: 16px 0; padding: 20px; border-radius: 24px; border: 1px solid #e9d5ff; }
+        .organ-card h4 { color: #7A4895; margin-bottom: 12px; font-size: 1.1rem; }
+        .service-tag { display: inline-block; background: white; padding: 4px 12px; border-radius: 20px; margin: 4px; font-size: 0.8rem; border: 1px solid #e9d5ff; }
+        .success-message { background: #d1fae5; color: #065f46; padding: 12px; border-radius: 12px; margin-bottom: 16px; text-align: center; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #e9d5ff; text-align: left; }
+        th { color: #7A4895; font-weight: 700; }
+        .admin-tabs-container { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 2px solid #e9d5ff; padding-bottom: 8px; flex-wrap: wrap; }
+        .admin-tab-btn { background: transparent; border: none; padding: 10px 24px; cursor: pointer; font-weight: 600; color: #7A4895; border-radius: 30px; transition: all 0.2s ease; font-size: 0.9rem; }
+        .admin-tab-btn:hover { background: #f3e8ff; color: #551E75; }
+        .admin-tab-btn.active { background: #7A4895; color: white; }
+        .tab-content { animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .loading-placeholder { text-align: center; padding: 40px; color: #7A4895; }
+        .spinner { display: inline-block; width: 40px; height: 40px; border: 4px solid #f3e8ff; border-top: 4px solid #7A4895; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 16px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-container { text-align: center; padding: 40px; }
+        .questionnaire-section { background: #faf5ff; border-radius: 20px; padding: 4px 16px 16px; margin: 20px 0; border: 1px solid #e9d5ff; }
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #faf5ff;
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 1px solid #e9d5ff;
+        }
+        .checkbox-item input { width: 18px; height: 18px; cursor: pointer; margin: 0; }
+        .checkbox-item input:disabled { cursor: not-allowed; }
+        .checkbox-item label { margin: 0; cursor: pointer; color: #551E75; }
+        .checkbox-item label.disabled { cursor: not-allowed; opacity: 0.6; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { color: #7A4895; font-weight: 700; margin-bottom: 8px; display: block; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: #fefcff;
+            border: 2px solid #e9d5ff;
+            border-radius: 20px;
+            color: #2d1b4e;
+            font-weight: 500;
+            font-family: inherit;
+        }
+        .form-group input:disabled, .form-group select:disabled, .form-group textarea:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .badge-finished {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        .readonly-indicator {
+            text-align: center;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: 2px solid #6ee7b7;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.15);
+        }
+        .attendance-area.finished {
+            border: 2px solid #6ee7b7 !important;
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.18) !important;
+        }
+
+        /* Profile form - inline panel */
+        .profile-form-wrap { padding: 48px 44px; max-width: 860px; width: 100%; margin: 0 auto; }
+        .profile-form-wrap .attendance-header { text-align: center; margin-bottom: 36px; }
+        .profile-form-wrap .attendance-header h2 { margin-bottom: 6px; font-size: 1.6rem; }
+        .profile-form-wrap .attendance-header p { font-size: 1rem; color: #7A4895; }
+        .profile-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 32px;
+        }
+        .profile-section-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 28px 0 8px;
+            color: #7A4895;
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .profile-section-divider::before,
+        .profile-section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e9d5ff;
+        }
+        .profile-form-actions {
+            display: flex;
+            gap: 14px;
+            margin-top: 32px;
+            flex-wrap: wrap;
+        }
+        .profile-form-actions .btn-primary,
+        .profile-form-actions .btn-secondary { flex: 1 1 160px; min-height: 50px; font-size: 1.05rem; }
+        .questionnaire-section-title {
+            padding: 14px 4px 10px;
+            font-weight: 700;
+            color: #551E75;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #e9d5ff;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 10px 16px;
+                height: auto;
+                min-height: 60px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .logo-area img { height: 80px; margin-top: 0; }
+            .main-container {
+                flex-direction: column;
+                height: auto;
+                padding: 12px 16px;
+                gap: 16px;
+            }
+            .family-tree,
+            .attendance-area {
+                width: 100%;
+                overflow-y: visible;
+            }
+            .services-container { max-height: none; }
+            .service-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .service-row select { width: 100% !important; flex: none !important; }
+            .btn-remove-service { align-self: flex-end; }
+            .stats-grid { flex-direction: column; }
+            .stat-card { min-width: unset; }
+            .modal-container { width: 95%; padding: 20px 16px; border-radius: 20px; }
+            /* Profile form: single column on tablet/mobile */
+            .profile-form-wrap { padding: 28px 20px; }
+            .profile-form-grid { grid-template-columns: 1fr; gap: 0; }
+            .profile-form-actions .btn-primary,
+            .profile-form-actions .btn-secondary { flex: 1 1 100%; min-height: 50px; font-size: 1rem; }
+            .checkbox-group { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        }
+
+        @media (max-width: 480px) {
+            .header { padding: 8px 12px; }
+            .logo-area img { height: 60px; }
+            .btn-admin { padding: 10px 16px; font-size: 0.8rem; }
+            .attendance-header h2 { font-size: 1.2rem; }
+            .admin-tabs-container { flex-wrap: wrap; }
+            .admin-tab-btn { flex: 1 1 auto; text-align: center; padding: 8px 12px; font-size: 0.8rem; }
+            .modal-container { padding: 16px 12px; border-radius: 16px; }
+            .profile-form-wrap { padding: 20px 14px; }
+        }
+
+        /* Dados Enraizados */
+        .enraizados-search {
+            width: 100%; padding: 12px 18px; border: 2px solid #e9d5ff; border-radius: 48px;
+            font-size: 0.95rem; outline: none; background: #fefcff; margin-bottom: 16px;
+            font-family: inherit;
+        }
+        .enraizados-search:focus { border-color: #AA8DCB; box-shadow: 0 0 0 3px rgba(170,141,203,0.2); }
+        .enraizados-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 20px; background: #faf5ff; border-radius: 16px; margin-bottom: 8px;
+            border: 1px solid #e9d5ff; transition: background 0.15s;
+        }
+        .enraizados-row:hover { background: #f3e8ff; }
+        .enraizados-name { font-weight: 600; color: #2d1b4e; font-size: 0.95rem; }
+        .btn-resetar {
+            border: none; padding: 8px 20px; border-radius: 30px; font-weight: 700;
+            font-size: 0.82rem; cursor: pointer; white-space: nowrap; transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-resetar-active {
+            background: linear-gradient(135deg, #16a34a, #15803d); color: white;
+            box-shadow: 0 2px 8px rgba(22,163,74,0.3);
+        }
+        .btn-resetar-active:hover { background: linear-gradient(135deg, #15803d, #166534); transform: translateY(-1px); }
+        .btn-resetar-inactive { background: #e2e8f0; color: #94a3b8; cursor: default; }
+        .enraizados-count { font-size: 0.78rem; color: #7A4895; margin-top: 4px; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo-area">
+        <img src="PopRuaJud - Mulheres Guerreiras.png" alt="PopRuaJud - Mulheres Guerreiras" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <div style="display:none; font-size:1.2rem; font-weight:800; background:linear-gradient(135deg, #551E75, #AA8DCB, #E86DA8); background-clip:text; -webkit-background-clip:text; color:transparent;">PopRuaJud - Mulheres Guerreiras</div>
+    </div>
+    <button class="btn-admin" id="openAdminBtn">ACESSO ADMIN</button>
+</div>
+
+<div class="main-container">
+    <div class="family-tree">
+        <div class="search-box">
+            <input type="text" id="searchMother" placeholder="Buscar mãe por nome...">
+            <div id="searchResults" class="search-results"></div>
+        </div>
+        <button class="btn-not-registered" id="btnNotRegistered">+ Mãe não cadastrada</button>
+        <div id="familyTree" class="family-members" style="margin-top:20px;"><div style="color:#a78bfa;text-align:center;padding:40px;">Pesquise uma mãe ou cadastre uma nova</div></div>
+        <button class="btn-finalizar" id="btnFinalizar" style="display:none;">FINALIZAR ATENDIMENTO DA FAMÍLIA</button>
+        <button class="btn-edit-family" id="btnEditFamily" style="display:none;">✏️ EDITAR ATENDIMENTO</button>
+    </div>
+    <div class="attendance-area">
+        <div id="attendanceContent" style="text-align:center;color:#a78bfa;padding:60px;">Selecione um familiar à esquerda</div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = 'https://gbuibkhkiriclnztlgxp.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdidWlia2hraXJpY2xuenRsZ3hwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3NjgxNDksImV4cCI6MjA5NDM0NDE0OX0.e_3H4G97r3jw3Xp8R1vkLSp4Y9YrIrbRxAaSoc7GP-w';
+    let allMothers = [], currentMother = null, currentFamilyMember = null, currentMemberType = null, currentAttendance = null;
+    let currentMemberServices = [];
+    let allOrgans = [];
+    let allServices = {};
+    let isEditMode = false;
+    let servicesCache = {}; // Cache para serviços por membro
+    let questionnaireCache = {}; // Cache para questionário por mãe
+
+    let adminCache = { organs: null, families: null, crudFamilies: null, crudOrgans: null, enraizados: null, homens: null };
+    let currentQuestionnaire = { id: null, homeless: false, domestic_violence: false, protective_measure: false, children_school: false, serious_illness: false, obs: '' };
+    let profileCache = {};
+    let pendingMember = null;
+
+    function showAlertModal(msg, isSuccess = true) {
+        let modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal-container" style="max-width:450px;"><h3 style="color:${isSuccess ? '#7A4895' : '#dc2626'};">${isSuccess ? 'Sucesso' : 'Aviso'}</h3><p style="color:#4a5568;margin:16px 0;">${msg}</p><div class="modal-buttons"><button class="btn-primary" id="closeModalBtn">Fechar</button></div></div>`;
+        document.body.appendChild(modal);
+        modal.querySelector('#closeModalBtn').onclick = () => modal.remove();
+        setTimeout(() => { if(modal && modal.parentNode) modal.remove(); }, 3000);
+    }
+
+    function showConfirmModal(msg, onConfirm) {
+        let modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal-container" style="max-width:450px;"><h3 style="color:#551E75;">Confirmação</h3><p style="margin:16px 0;">${msg}</p><div class="modal-buttons"><button id="confirmYes" class="btn-primary">Confirmar</button><button id="confirmNo" class="btn-secondary">Cancelar</button></div></div>`;
+        document.body.appendChild(modal);
+        modal.querySelector('#confirmYes').onclick = () => { onConfirm(); modal.remove(); };
+        modal.querySelector('#confirmNo').onclick = () => modal.remove();
+    }
+
+    function showPasswordModal(callback) {
+        let modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal-container" style="max-width:450px;"><h3 style="color:#551E75;">Acesso Restrito</h3><input type="password" id="adminPassInput" placeholder="Senha do administrador" style="width:100%; padding:12px; border:2px solid #e9d5ff; border-radius:24px; margin:16px 0;"><div class="modal-buttons"><button id="confirmPassBtn" class="btn-primary">Confirmar</button><button id="cancelPassBtn" class="btn-secondary">Cancelar</button></div></div>`;
+        document.body.appendChild(modal);
+        modal.querySelector('#confirmPassBtn').onclick = () => { 
+            if(modal.querySelector('#adminPassInput').value === 'admin097'){ 
+                modal.remove(); 
+                if(callback) callback();
+            } else { 
+                showAlertModal('Senha incorreta', false); 
+                modal.remove(); 
+            } 
+        };
+        modal.querySelector('#cancelPassBtn').onclick = () => modal.remove();
+    }
+
+    function showPromptModal(title, callback, defaultValue = '') {
+        let modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal-container" style="max-width:450px;"><h3 style="color:#551E75;">${title}</h3><input type="text" id="promptInput" placeholder="Digite o valor" value="${defaultValue.replace(/"/g, '&quot;')}" style="width:100%; padding:12px; border:2px solid #e9d5ff; border-radius:24px; margin:16px 0;"><div class="modal-buttons"><button id="promptConfirm" class="btn-primary">Confirmar</button><button id="promptCancel" class="btn-secondary">Cancelar</button></div></div>`;
+        document.body.appendChild(modal);
+        modal.querySelector('#promptConfirm').onclick = () => { let val = modal.querySelector('#promptInput').value; if(val) callback(val); modal.remove(); };
+        modal.querySelector('#promptCancel').onclick = () => modal.remove();
+    }
+
+    async function loadAllMothers() {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/mothers?select=*&order=name`, { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+        if(res.ok) allMothers = await res.json();
+        return allMothers;
+    }
+    
+    async function loadOrgansAndServices() {
+        if(allOrgans.length > 0) return;
+        const organsRes = await fetch(`${SUPABASE_URL}/rest/v1/organs?select=*&order=name`, { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+        if(organsRes.ok) allOrgans = await organsRes.json();
+        await Promise.all(allOrgans.map(async organ => {
+            const servicesRes = await fetch(`${SUPABASE_URL}/rest/v1/services?select=*&organ_id=eq.${organ.id}&order=name`, { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+            if(servicesRes.ok) allServices[organ.id] = await servicesRes.json();
+        }));
+    }
+
+    async function reloadOrgansAndServices() {
+        allOrgans = [];
+        allServices = {};
+        await loadOrgansAndServices();
+    }
+    
+    document.getElementById('searchMother').addEventListener('input', (e) => searchMothers(e.target.value));
+    
+    async function searchMothers(q) {
+        if(!q.trim()) { document.getElementById('searchResults').classList.remove('active'); return; }
+        const filtered = allMothers.filter(m => m.name.toLowerCase().includes(q.toLowerCase()));
+        const resultsDiv = document.getElementById('searchResults');
+        resultsDiv.innerHTML = '';
+        if(filtered.length){
+            resultsDiv.classList.add('active');
+            filtered.forEach(m => { let div = document.createElement('div'); div.className='search-item'; div.textContent=m.name; div.onclick=()=>selectMother(m); resultsDiv.appendChild(div); });
+        } else resultsDiv.classList.remove('active');
+    }
+    
+    function makeChildRowElement(removable = true) {
+        const racaOpts = ['Preta','Parda','Branca','Amarela','Indígena','Prefere não informar'];
+        const div = document.createElement('div');
+        div.className = 'child-row';
+        div.innerHTML = `
+            <div class="child-row-header">
+                <input type="text" placeholder="Nome do filho" class="child-name">
+                <input type="number" placeholder="Idade" class="child-age" min="0" max="120" style="width:90px">
+                <label class="child-skip-label">
+                    <input type="checkbox" class="child-skip" checked>
+                    Não preencher dados agora
+                </label>
+                ${removable ? '<button type="button" class="btn-remove-child" onclick="this.closest(\'.child-row\').remove()">✕</button>' : ''}
+            </div>
+            <div class="child-extra-fields" style="display:none;">
+                <div class="form-group">
+                    <label style="font-size:0.82rem;font-weight:700;color:#7A4895;">CPF</label>
+                    <input type="text" class="child-cpf" placeholder="000.000.000-00" maxlength="14">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:0.82rem;font-weight:700;color:#7A4895;">Data de Nascimento</label>
+                    <input type="date" class="child-data-nasc">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:0.82rem;font-weight:700;color:#7A4895;">Gênero</label>
+                    <select class="child-genero">
+                        <option value="">Selecionar...</option>
+                        <option>Masculino</option>
+                        <option>Feminino</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:0.82rem;font-weight:700;color:#7A4895;">Raça/Etnia</label>
+                    <select class="child-raca">
+                        <option value="">Selecionar...</option>
+                        ${racaOpts.map(o => `<option>${o}</option>`).join('')}
+                    </select>
+                </div>
+            </div>`;
+        div.querySelector('.child-skip').addEventListener('change', function() {
+            div.querySelector('.child-extra-fields').style.display = this.checked ? 'none' : 'grid';
+        });
+        div.querySelector('.child-cpf').addEventListener('input', function() {
+            let v = this.value.replace(/\D/g,'').slice(0,11);
+            if(v.length<=3){this.value=v;return;}
+            if(v.length<=6){this.value=v.slice(0,3)+'.'+v.slice(3);return;}
+            if(v.length<=9){this.value=v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6);return;}
+            this.value=v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6,9)+'-'+v.slice(9);
+        });
+        return div;
+    }
+
+    window.showFullMotherRegistration = function(editMode = false, motherData = null) {
+        let modal = document.createElement('div'); modal.className = 'modal-overlay';
+        let title = editMode ? 'Editar Mãe' : 'Cadastrar Nova Mãe';
+        let saveBtnText = editMode ? 'Salvar Alterações' : 'Salvar e Atender';
+        let motherName = editMode && motherData ? motherData.name || '' : '';
+        let motherBirth = editMode && motherData && motherData.birth_date ? motherData.birth_date : '';
+        let motherCpf = editMode && motherData && motherData.cpf ? motherData.cpf : '';
+        let motherObs = editMode && motherData && motherData.observation ? motherData.observation : '';
+        let childrenHtml = '';
+        if(!editMode) {
+            childrenHtml = `<div class="form-group"><label>Filhos</label><div id="childrenList"></div><button type="button" class="btn-add-child" id="addChildField">+ Adicionar filho</button></div>`;
+        }
+        modal.innerHTML = `<div class="modal-container">
+            <h3>${title}</h3>
+            <div class="form-group"><label>Nome completo *</label><input type="text" id="newMotherName" placeholder="Nome da mãe" value="${motherName.replace(/"/g, '&quot;')}"></div>
+            <div class="form-group"><label>Data de nascimento</label><input type="date" id="newMotherBirth" value="${motherBirth}"></div>
+            <div class="form-group"><label>CPF (opcional)</label><input type="text" id="newMotherCpf" placeholder="000.000.000-00" value="${motherCpf}"></div>
+            <div class="form-group"><label>Observação</label><input type="text" id="newMotherObs" placeholder="Ex: gestante, necessidades especiais" value="${motherObs.replace(/"/g, '&quot;')}"></div>
+            ${childrenHtml}
+            <div class="modal-buttons"><button id="saveNewMotherBtn" class="btn-primary">${saveBtnText}</button><button id="cancelNewMotherBtn" class="btn-secondary">Cancelar</button></div>
+        </div>`;
+        document.body.appendChild(modal);
+        
+        if(!editMode) {
+            document.getElementById('childrenList').appendChild(makeChildRowElement(false));
+            document.getElementById('addChildField').onclick = () => {
+                document.getElementById('childrenList').appendChild(makeChildRowElement(true));
+            };
+        }
+        
+        modal.querySelector('#saveNewMotherBtn').onclick = async () => {
+            let name = document.getElementById('newMotherName').value;
+            if(!name) { showAlertModal('Nome da mãe é obrigatório', false); return; }
+            let birth = document.getElementById('newMotherBirth').value;
+            let cpf = document.getElementById('newMotherCpf').value;
+            let obs = document.getElementById('newMotherObs').value;
+            let cpfToSend = cpf && cpf.trim() !== '' ? cpf : null;
+            
+            try {
+                if(editMode && motherData) {
+                    const response = await fetch(`${SUPABASE_URL}/rest/v1/mothers?id=eq.${motherData.id}`, { 
+                        method:'PATCH', 
+                        headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json' }, 
+                        body: JSON.stringify({ name, birth_date: birth || null, cpf: cpfToSend, observation: obs || null }) 
+                    });
+                    if(response.ok) {
+                        showAlertModal('Mãe editada com sucesso!', true);
+                        modal.remove();
+                        await loadAllMothers();
+                        if(currentMother && currentMother.id === motherData.id) {
+                            await selectMother({ ...currentMother, name });
+                        }
+                        adminCache.crudFamilies = null;
+                        adminCache.organs = null;
+                        adminCache.families = null;
+                        if(adminModal && document.body.contains(adminModal) && currentAdminTab === 'crudFamilies') await loadCrudFamilies();
+                    } else {
+                        const error = await response.text();
+                        showAlertModal('Erro ao editar: ' + error, false);
+                    }
+                } else {
+                    const response = await fetch(`${SUPABASE_URL}/rest/v1/mothers`, {
+                        method:'POST',
+                        headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json','Prefer':'return=representation' },
+                        body: JSON.stringify({ name, birth_date: birth || null, cpf: cpfToSend, observation: obs || null })
+                    });
+
+                    if(response.ok){
+                        const newMother = await response.json();
+                        const motherId = newMother[0]?.id;
+                        if(motherId) {
+                            const childRows = document.querySelectorAll('#childrenList .child-row');
+                            for(const row of childRows) {
+                                const childName = row.querySelector('.child-name')?.value?.trim();
+                                if(!childName) continue;
+                                const ageVal = row.querySelector('.child-age')?.value?.trim();
+                                const skip = row.querySelector('.child-skip')?.checked;
+                                const childData = { mother_id: motherId, name: childName, age: ageVal || null };
+                                if(!skip) {
+                                    const cpf = row.querySelector('.child-cpf')?.value?.trim() || null;
+                                    const dataNasc = row.querySelector('.child-data-nasc')?.value || null;
+                                    const genero = row.querySelector('.child-genero')?.value || null;
+                                    const raca = row.querySelector('.child-raca')?.value || null;
+                                    if(cpf)      childData.cpf             = cpf;
+                                    if(dataNasc) childData.data_nascimento = dataNasc;
+                                    if(genero)   childData.genero          = genero;
+                                    if(raca)     childData.raca            = raca;
+                                }
+                                await fetch(`${SUPABASE_URL}/rest/v1/children`, {
+                                    method:'POST',
+                                    headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json' },
+                                    body: JSON.stringify(childData)
+                                });
+                            }
+                            showAlertModal('Mãe e filhos cadastrados com sucesso!', true);
+                            modal.remove();
+                            await loadAllMothers();
+                            const motherDataComplete = allMothers.find(m => m.id === motherId);
+                            if(motherDataComplete) await selectMother(motherDataComplete);
+                            else location.reload();
+                            adminCache.crudFamilies = null;
+                            adminCache.organs = null;
+                            adminCache.families = null;
+                            if(adminModal && document.body.contains(adminModal) && currentAdminTab === 'crudFamilies') await loadCrudFamilies();
+                        } else {
+                            showAlertModal('Erro ao obter ID da mãe cadastrada.', false);
+                            modal.remove();
+                            await loadAllMothers();
+                        }
+                    } else {
+                        const error = await response.text();
+                        if(error.includes('duplicate key')) showAlertModal('CPF já cadastrado.', false);
+                        else showAlertModal('Erro ao cadastrar: ' + error, false);
+                    }
+                }
+            } catch(e) { showAlertModal('Erro ao processar. Tente novamente.', false); }
+        };
+        modal.querySelector('#cancelNewMotherBtn').onclick = () => modal.remove();
+    };
+    
+    document.getElementById('btnNotRegistered').onclick = () => window.showFullMotherRegistration(false);
+    
+    async function selectMother(mother){
+        currentMother = mother;
+        document.getElementById('searchMother').value = mother.name;
+        document.getElementById('searchResults').classList.remove('active');
+        await loadFamilyTree(mother.id);
+        await loadOrCreateAttendance(mother.id);
+        await loadQuestionnaire(mother.id);
+        
+        // Verificar se o atendimento já foi finalizado
+        isEditMode = false;
+        const btnFinalizar = document.getElementById('btnFinalizar');
+        const btnEditFamily = document.getElementById('btnEditFamily');
+        
+        if(currentAttendance && currentAttendance.is_finished) {
+            btnFinalizar.style.display = 'none';
+            btnEditFamily.style.display = 'block';
+            document.querySelector('.attendance-area').classList.add('finished');
+            document.getElementById('attendanceContent').innerHTML = '<div class="readonly-indicator">✅ Atendimento Finalizado — Selecione um familiar para visualizar os serviços registrados.</div>';
+            currentFamilyMember = null;
+        } else {
+            btnFinalizar.style.display = 'block';
+            btnEditFamily.style.display = 'none';
+            document.querySelector('.attendance-area').classList.remove('finished');
+            document.getElementById('attendanceContent').innerHTML = '<div style="text-align:center;color:#a78bfa;padding:60px;">Selecione um familiar à esquerda</div>';
+            currentFamilyMember = null;
+        }
+    }
+    
+    // Função para editar atendimento (reativar campos)
+    window.editAttendance = async function() {
+        if(currentAttendance && currentAttendance.is_finished) {
+            showPasswordModal(async () => {
+                await fetch(`${SUPABASE_URL}/rest/v1/attendances?id=eq.${currentAttendance.id}`, { 
+                    method:'PATCH', 
+                    headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json' }, 
+                    body: JSON.stringify({ is_finished: false, finished_at: null }) 
+                });
+                currentAttendance.is_finished = false;
+                isEditMode = true;
+                document.getElementById('btnFinalizar').style.display = 'block';
+                document.getElementById('btnEditFamily').style.display = 'none';
+                document.querySelector('.attendance-area').classList.remove('finished');
+                document.getElementById('attendanceContent').innerHTML = '<div style="text-align:center;color:#a78bfa;padding:60px;">Selecione um familiar à esquerda para editar</div>';
+                showAlertModal('Atendimento reativado para edição!', true);
+                // Limpar caches
+                servicesCache = {};
+                questionnaireCache = {};
+                adminCache.families = null;
+                adminCache.organs = null;
+            });
+        }
+    };
+    
+    document.getElementById('btnEditFamily').onclick = window.editAttendance;
+    
+    async function loadFamilyTree(motherId){
+        const childrenResp = await fetch(`${SUPABASE_URL}/rest/v1/children?select=*&mother_id=eq.${motherId}&order=name`, { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+        let children = childrenResp.ok ? await childrenResp.json() : [];
+        let motherAge = null;
+        if(currentMother.birth_date) {
+            const today = new Date(); const birth = new Date(currentMother.birth_date);
+            motherAge = today.getFullYear() - birth.getFullYear();
+            if(today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) motherAge--;
+        }
+        const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        let html = `<div class="mother-node"><div class="member-card" data-type="mother" data-id="${currentMother.id}" data-name="${escAttr(currentMother.name)}" data-age="${motherAge ?? ''}"><div class="member-name">${currentMother.name}</div><div class="member-info">Mãe</div></div>`;
+        if(children.length > 0){
+            html += `<div class="children-container">`;
+            children.forEach(c => { html += `<div class="child-card" data-type="child" data-id="${c.id}" data-name="${escAttr(c.name)}" data-age="${c.age !== null && c.age !== undefined ? c.age : ''}"><div class="member-name">${c.name}</div><div class="member-info">Filho(a) • ${c.age || 'idade não informada'}</div></div>`; });
+            html += `</div>`;
+        } else { html += `<div class="children-container" style="color:#a78bfa; font-size:0.8rem; padding:8px 0 8px 20px;">Nenhum filho cadastrado</div>`; }
+        html += `</div>`;
+        document.getElementById('familyTree').innerHTML = html;
+        document.querySelectorAll('#familyTree .member-card, #familyTree .child-card').forEach(el => {
+            el.addEventListener('click', () => {
+                const age = el.dataset.age !== '' ? parseInt(el.dataset.age) : null;
+                selectFamilyMember(el.dataset.type, parseInt(el.dataset.id), el.dataset.name, age);
+            });
+        });
+    }
+    
+    async function loadOrCreateAttendance(motherId){
+        try {
+            const resp = await fetch(`${SUPABASE_URL}/rest/v1/attendances?select=*&mother_id=eq.${motherId}&order=created_at.desc&limit=1`, { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+            if(!resp.ok) throw new Error();
+            const data = await resp.json();
+            if(data && data.length) currentAttendance = data[0];
+            else {
+                const ins = await fetch(`${SUPABASE_URL}/rest/v1/attendances`, { method:'POST', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json','Prefer':'return=representation' }, body: JSON.stringify({ mother_id: motherId, is_finished: false }) });
+                if(ins.ok) { const newAtt = await ins.json(); if(newAtt && newAtt[0]) currentAttendance = newAtt[0]; }
+            }
+        } catch(e) { currentAttendance = { id: Date.now(), mother_id: motherId, is_finished: false }; }
+    }
+
+    async function loadQuestionnaire(motherId) {
+        currentQuestionnaire = { id: null, homeless: false, domestic_violence: false, protective_measure: false, children_school: false, serious_illness: false, obs: '' };
+        if(questionnaireCache[motherId]) {
+            currentQuestionnaire = questionnaireCache[motherId];
+            return;
+        }
+        
+        try {
+            const resp = await fetch(`${SUPABASE_URL}/rest/v1/questionnaires?select=*&mother_id=eq.${motherId}&limit=1`, { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+            if(resp.ok && resp.status !== 404) {
+                const data = await resp.json();
+                if(data && data.length) {
+                    currentQuestionnaire = data[0];
+                    questionnaireCache[motherId] = data[0];
+                } else {
+                    currentQuestionnaire = { id: null, homeless: false, domestic_violence: false, protective_measure: false, children_school: false, serious_illness: false, obs: '' };
+                    questionnaireCache[motherId] = currentQuestionnaire;
+                }
+            }
+        } catch(e) { console.log('Questionário não encontrado'); }
+    }
+
+    async function saveQuestionnaire() {
+        if(!currentMother || currentMemberType !== 'mother') return;
+        const questionnaireData = {
+            mother_id: currentMother.id,
+            homeless: currentQuestionnaire.homeless,
+            domestic_violence: currentQuestionnaire.domestic_violence,
+            protective_measure: currentQuestionnaire.protective_measure,
+            children_school: currentQuestionnaire.children_school,
+            serious_illness: currentQuestionnaire.serious_illness,
+            obs: currentQuestionnaire.obs
+        };
+        try {
+            if(currentQuestionnaire.id) {
+                await fetch(`${SUPABASE_URL}/rest/v1/questionnaires?id=eq.${currentQuestionnaire.id}`, { method:'PATCH', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json' }, body: JSON.stringify(questionnaireData) });
+            } else {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/questionnaires`, { method:'POST', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json','Prefer':'return=representation' }, body: JSON.stringify(questionnaireData) });
+                if(res.ok) { const newData = await res.json(); if(newData && newData[0]) currentQuestionnaire.id = newData[0].id; }
+            }
+            questionnaireCache[currentMother.id] = currentQuestionnaire;
+        } catch(e) { console.log('Erro ao salvar questionário'); }
+    }
+    
+    async function checkMemberProfile(memberType, memberId) {
+        const cacheKey = `${memberType}_${memberId}`;
+        if(profileCache[cacheKey] !== undefined) return profileCache[cacheKey];
+        try {
+            const resp = await fetch(
+                `${SUPABASE_URL}/rest/v1/member_profile?member_type=eq.${memberType}&member_id=eq.${memberId}&limit=1`,
+                { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } }
+            );
+            if(resp.ok) {
+                const data = await resp.json();
+                const profile = data.length ? data[0] : null;
+                profileCache[cacheKey] = profile;
+                return profile;
+            }
+        } catch(e) { console.log('Erro ao verificar perfil', e); }
+        profileCache[`${memberType}_${memberId}`] = null;
+        return null;
+    }
+
+    function renderProfileForm(memberType, memberId, memberName, defaultAge, existingProfile = null) {
+        const isMother = memberType === 'mother';
+        const ep = existingProfile;
+        const genderOpts = ['Feminino','Masculino','Não-binário','Agênero','Bigênero','Genderfluid (Gênero fluido)','Pangênero','Transgênero','Travesti','Outro','Prefere não informar'];
+        const escOpts = ['Sem escolaridade','Fundamental incompleto','Fundamental completo','Médio incompleto','Médio completo','Superior incompleto','Superior completo','Pós-graduação'];
+        const racaOpts = ['Preta','Parda','Branca','Amarela','Indígena','Prefere não informar'];
+        const q = currentQuestionnaire;
+
+        const idadeVal = ep?.idade !== null && ep?.idade !== undefined
+            ? ep.idade
+            : (defaultAge !== null && defaultAge !== undefined && defaultAge !== '' ? defaultAge : '');
+
+        const obsVal = ep?.obs ? ep.obs.replace(/</g, '&lt;') : (q.obs ? q.obs.replace(/</g, '&lt;') : '');
+
+        // Valores dos campos pessoais (apenas para mães)
+        const cpfRaw = currentMother?.cpf || '';
+        const telRaw = currentMother?.telefone || '';
+        const dataNascVal = currentMother?.data_nascimento || '';
+
+        const extraHtml = isMother ? `
+            <div class="questionnaire-section">
+                <div class="questionnaire-section-title">Questionário de Acolhimento</div>
+                <div class="checkbox-group">
+                    <div class="checkbox-item"><input type="checkbox" id="profHomeless" ${q.homeless ? 'checked' : ''}><label for="profHomeless">Mulher em situação de rua?</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="profDomViolence" ${q.domestic_violence ? 'checked' : ''}><label for="profDomViolence">Sofre violência doméstica?</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="profProtMeasure" ${q.protective_measure ? 'checked' : ''}><label for="profProtMeasure">Tem medida protetiva?</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="profChildSchool" ${q.children_school ? 'checked' : ''}><label for="profChildSchool">Filhos frequentam ambiente escolar?</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="profSeriousIll" ${q.serious_illness ? 'checked' : ''}><label for="profSeriousIll">Tem diagnóstico de doença grave?</label></div>
+                </div>
+                <div class="form-group" style="margin-top:16px;">
+                    <label>Observações gerais</label>
+                    <textarea id="profObs" placeholder="Informações adicionais sobre a família...">${obsVal}</textarea>
+                </div>
+            </div>` : `
+            <div class="form-group">
+                <label>Observações gerais</label>
+                <textarea id="profObs" placeholder="Informações adicionais sobre este(a) filho(a)...">${obsVal}</textarea>
+            </div>`;
+
+        const personalDataHtml = isMother ? `
+            <div class="profile-section-divider"><span>Dados de Identificação</span></div>
+            <div class="profile-form-grid">
+                <div class="form-group">
+                    <label>CPF</label>
+                    <input type="text" id="profileCpf" placeholder="000.000.000-00" maxlength="14" value="${cpfRaw.replace(/"/g,'&quot;')}">
+                </div>
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="text" id="profileTelefone" placeholder="(00) 00000-0000" maxlength="15" value="${telRaw.replace(/"/g,'&quot;')}">
+                </div>
+                <div class="form-group">
+                    <label>Data de Nascimento <small style="font-weight:400;color:#a78bfa;">(preenche a idade automaticamente)</small></label>
+                    <input type="date" id="profileDataNasc" value="${dataNascVal}">
+                </div>
+            </div>` : '';
+
+        document.getElementById('attendanceContent').innerHTML = `
+            <div class="profile-form-wrap">
+                <div class="attendance-header">
+                    <h2>${memberName}</h2>
+                    <p>${isMother ? 'Responsável familiar' : 'Filho(a)'} — Cadastro complementar</p>
+                </div>
+                ${personalDataHtml}
+                <div class="profile-section-divider"><span>Dados Demográficos</span></div>
+                <div class="profile-form-grid">
+                    <div class="form-group">
+                        <label>Escolaridade *</label>
+                        <select id="profileEscolaridade">
+                            <option value="">Selecionar...</option>
+                            ${escOpts.map(o => `<option ${ep?.escolaridade === o ? 'selected' : ''}>${o}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Raça/Etnia *</label>
+                        <select id="profileRacaEtnia">
+                            <option value="">Selecionar...</option>
+                            ${racaOpts.map(o => `<option ${ep?.raca_etnia === o ? 'selected' : ''}>${o}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Gênero *</label>
+                        <select id="profileGenero">
+                            <option value="">Selecionar...</option>
+                            ${genderOpts.map(g => `<option ${ep?.genero === g ? 'selected' : ''}>${g}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Idade *</label>
+                        <input type="number" id="profileIdade" min="0" max="120" placeholder="0 – 120" value="${idadeVal}">
+                    </div>
+                </div>
+                ${extraHtml}
+                <div class="profile-form-actions">
+                    <button id="saveProfileInlineBtn" class="btn-primary">${ep ? 'Salvar alterações' : 'Salvar e continuar'}</button>
+                    <button id="cancelProfileBtn" class="btn-secondary">${ep ? '← Voltar ao atendimento' : 'Cancelar'}</button>
+                </div>
+            </div>`;
+
+        document.getElementById('saveProfileInlineBtn').onclick = () => saveProfileAndProceed(memberType, memberId, memberName, defaultAge);
+        document.getElementById('cancelProfileBtn').onclick = () => {
+            if(ep) {
+                window.selectFamilyMember(memberType, memberId, memberName, defaultAge);
+            } else {
+                document.getElementById('attendanceContent').innerHTML = '<div style="text-align:center;color:#a78bfa;padding:60px;">Selecione um familiar à esquerda para iniciar o atendimento.</div>';
+            }
+        };
+
+        // Máscaras e cálculo de idade (apenas para mães)
+        if(isMother) {
+            const cpfInput  = document.getElementById('profileCpf');
+            const telInput  = document.getElementById('profileTelefone');
+            const dateInput = document.getElementById('profileDataNasc');
+            const idadeInput = document.getElementById('profileIdade');
+
+            cpfInput.addEventListener('input', function() {
+                let v = this.value.replace(/\D/g, '').slice(0, 11);
+                if(v.length <= 3) { this.value = v; return; }
+                if(v.length <= 6) { this.value = v.slice(0,3) + '.' + v.slice(3); return; }
+                if(v.length <= 9) { this.value = v.slice(0,3) + '.' + v.slice(3,6) + '.' + v.slice(6); return; }
+                this.value = v.slice(0,3) + '.' + v.slice(3,6) + '.' + v.slice(6,9) + '-' + v.slice(9);
+            });
+
+            telInput.addEventListener('input', function() {
+                let v = this.value.replace(/\D/g, '').slice(0, 11);
+                if(v.length === 0) { this.value = ''; return; }
+                if(v.length <= 2) { this.value = '(' + v; return; }
+                if(v.length <= 7) { this.value = '(' + v.slice(0,2) + ') ' + v.slice(2); return; }
+                this.value = '(' + v.slice(0,2) + ') ' + v.slice(2,7) + '-' + v.slice(7);
+            });
+
+            function calcularIdade() {
+                if(!dateInput.value) return;
+                const nasc = new Date(dateInput.value + 'T00:00:00');
+                const hoje = new Date();
+                let idade = hoje.getFullYear() - nasc.getFullYear();
+                const m = hoje.getMonth() - nasc.getMonth();
+                if(m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) idade--;
+                if(idade >= 0 && idade <= 120) idadeInput.value = idade;
+            }
+            dateInput.addEventListener('change', calcularIdade);
+            // Calcular ao carregar se já há data preenchida
+            if(dataNascVal) calcularIdade();
+        }
+    }
+
+    async function saveProfileAndProceed(memberType, memberId, memberName, defaultAge) {
+        const escolaridade = document.getElementById('profileEscolaridade').value;
+        const racaEtnia    = document.getElementById('profileRacaEtnia').value;
+        const genero       = document.getElementById('profileGenero').value;
+        const idadeRaw     = document.getElementById('profileIdade').value;
+        if(!escolaridade || !racaEtnia || !genero || idadeRaw === '') {
+            showAlertModal('Preencha todos os campos obrigatórios.', false); return;
+        }
+        const idade = parseInt(idadeRaw);
+        if(isNaN(idade) || idade < 0 || idade > 120) {
+            showAlertModal('Idade inválida (0 a 120).', false); return;
+        }
+        const obs = document.getElementById('profObs')?.value || '';
+
+        // Salvar dados de identificação da mãe (CPF, telefone, data de nascimento)
+        if(memberType === 'mother') {
+            const cpf            = document.getElementById('profileCpf')?.value.trim() || null;
+            const telefone       = document.getElementById('profileTelefone')?.value.trim() || null;
+            const data_nascimento = document.getElementById('profileDataNasc')?.value || null;
+            await saveMotherPersonalData(memberId, {
+                cpf: cpf || null,
+                telefone: telefone || null,
+                data_nascimento: data_nascimento || null
+            });
+        }
+
+        const saved = await saveMemberProfile(memberType, memberId, { escolaridade, raca_etnia: racaEtnia, genero, idade, obs });
+        if(!saved) return;
+        if(memberType === 'mother') {
+            currentQuestionnaire = {
+                id: currentQuestionnaire.id || null,
+                homeless:           document.getElementById('profHomeless').checked,
+                domestic_violence:  document.getElementById('profDomViolence').checked,
+                protective_measure: document.getElementById('profProtMeasure').checked,
+                children_school:    document.getElementById('profChildSchool').checked,
+                serious_illness:    document.getElementById('profSeriousIll').checked,
+                obs
+            };
+            await saveQuestionnaire();
+        }
+        await window.selectFamilyMember(memberType, memberId, memberName, defaultAge);
+    }
+
+    async function saveMemberProfile(memberType, memberId, data) {
+        try {
+            const cacheKey = `${memberType}_${memberId}`;
+            const isEdit = !!profileCache[cacheKey];
+            const url = isEdit
+                ? `${SUPABASE_URL}/rest/v1/member_profile?member_type=eq.${memberType}&member_id=eq.${memberId}`
+                : `${SUPABASE_URL}/rest/v1/member_profile`;
+            const hdrs = {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json'
+            };
+            if(!isEdit) hdrs['Prefer'] = 'return=representation';
+            const body = JSON.stringify({
+                member_type:  memberType,
+                member_id:    memberId,
+                escolaridade: data.escolaridade,
+                raca_etnia:   data.raca_etnia,
+                genero:       data.genero,
+                idade:        data.idade,
+                obs:          data.obs || null
+            });
+            const res = await fetch(url, { method: isEdit ? 'PATCH' : 'POST', headers: hdrs, body });
+            if(res.ok) {
+                const profile = isEdit
+                    ? { ...profileCache[cacheKey], ...data, member_type: memberType, member_id: memberId }
+                    : ((await res.json())[0] || { member_type: memberType, member_id: memberId, ...data });
+                profileCache[cacheKey] = profile;
+                return profile;
+            } else {
+                const err = await res.text();
+                showAlertModal('Erro ao salvar perfil: ' + err, false);
+                return null;
+            }
+        } catch(e) {
+            showAlertModal('Erro de conexão ao salvar perfil.', false);
+            return null;
+        }
+    }
+
+    async function saveMotherPersonalData(motherId, data) {
+        try {
+            const body = {};
+            if(data.cpf !== undefined)             body.cpf             = data.cpf;
+            if(data.telefone !== undefined)        body.telefone        = data.telefone;
+            if(data.data_nascimento !== undefined) body.data_nascimento = data.data_nascimento;
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/mothers?id=eq.${motherId}`, {
+                method: 'PATCH',
+                headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if(res.ok && currentMother && currentMother.id === motherId) {
+                if(data.cpf !== undefined)             currentMother.cpf             = data.cpf;
+                if(data.telefone !== undefined)        currentMother.telefone        = data.telefone;
+                if(data.data_nascimento !== undefined) currentMother.data_nascimento = data.data_nascimento;
+            }
+        } catch(e) { console.log('Erro ao salvar dados pessoais da mãe', e); }
+    }
+
+    async function goBackToProfile() {
+        const type = currentMemberType;
+        const { id, name } = currentFamilyMember;
+        const profile = profileCache[`${type}_${id}`] || await checkMemberProfile(type, id);
+        const defaultAge = profile?.idade ?? null;
+        renderProfileForm(type, id, name, defaultAge, profile);
+    }
+
+    window.selectFamilyMember = async function(type, id, name, defaultAge = null){
+        document.getElementById('attendanceContent').innerHTML = '<div class="loading-container"><div class="spinner"></div><div>Carregando atendimento...</div></div>';
+
+        // Verificar perfil apenas em atendimentos ativos (não read-only)
+        const isReadOnlyMode = currentAttendance && currentAttendance.is_finished && !isEditMode;
+        if(!isReadOnlyMode) {
+            const profile = await checkMemberProfile(type, id);
+            if(!profile) {
+                renderProfileForm(type, id, name, defaultAge);
+                return;
+            }
+        }
+
+        currentFamilyMember = { id, name };
+        currentMemberType = type;
+
+        const cacheKey = `${currentAttendance.id}_${type}_${id}`;
+        if(servicesCache[cacheKey]) {
+            currentMemberServices = servicesCache[cacheKey];
+            renderServiceForm();
+            return;
+        }
+
+        await loadMemberServices();
+
+        const isFinished = currentAttendance && currentAttendance.is_finished && !isEditMode;
+        if(currentMemberServices.length === 0 && !isFinished) {
+            currentMemberServices.push({ id: null, organ_id: null, service_id: null });
+        }
+
+        servicesCache[cacheKey] = currentMemberServices;
+        renderServiceForm();
+    };
+    
+    async function loadMemberServices() {
+        if(!currentAttendance || !currentFamilyMember) return;
+        const resp = await fetch(`${SUPABASE_URL}/rest/v1/attendance_items?select=*,organs(name),services(name)&attendance_id=eq.${currentAttendance.id}&family_member_type=eq.${currentMemberType}&family_member_id=eq.${currentFamilyMember.id}`, { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+        if(resp.ok) {
+            const items = await resp.json();
+            currentMemberServices = items.map(item => ({
+                id: item.id,
+                organ_id: item.organ_id,
+                service_id: item.service_id,
+                organ_name: item.organs?.name || item.organ_name,
+                service_name: item.services?.name || item.service_name
+            }));
+        } else {
+            currentMemberServices = [];
+        }
+    }
+    
+    async function saveServiceRow(organId, serviceId, serviceIdToEdit = null) {
+        if(!currentAttendance || !currentFamilyMember) return null;
+        const organ = allOrgans.find(o => o.id == organId);
+        const services = allServices[organId] || [];
+        const service = services.find(s => s.id == serviceId);
+        
+        const serviceData = {
+            attendance_id: currentAttendance.id,
+            family_member_type: currentMemberType,
+            family_member_id: currentFamilyMember.id,
+            organ_id: parseInt(organId),
+            service_id: parseInt(serviceId),
+            organ_name: organ?.name,
+            service_name: service?.name
+        };
+        
+        if(serviceIdToEdit) {
+            await fetch(`${SUPABASE_URL}/rest/v1/attendance_items?id=eq.${serviceIdToEdit}`, { method:'PATCH', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json' }, body: JSON.stringify(serviceData) });
+            return serviceIdToEdit;
+        } else {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/attendance_items`, { method:'POST', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json','Prefer':'return=representation' }, body: JSON.stringify(serviceData) });
+            if(res.ok) {
+                const newItem = await res.json();
+                return newItem[0]?.id;
+            }
+        }
+        return null;
+    }
+    
+    async function deleteServiceRow(serviceId) {
+        if(!serviceId) return;
+        await fetch(`${SUPABASE_URL}/rest/v1/attendance_items?id=eq.${serviceId}`, { method:'DELETE', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+    }
+    
+    async function renderServiceForm() {
+        await loadOrgansAndServices();
+        
+        const isReadOnly = currentAttendance && currentAttendance.is_finished && !isEditMode;
+        
+        let servicesHtml = '';
+        for(let i = 0; i < currentMemberServices.length; i++) {
+            const s = currentMemberServices[i];
+            servicesHtml += `
+                <div class="service-row" data-id="${s.id || ''}">
+                    <select class="organ-select" data-service-id="${s.id}" style="flex:1" ${isReadOnly ? 'disabled' : ''}>
+                        <option value="">Selecionar órgão</option>
+                        ${allOrgans.map(o => `<option value="${o.id}" ${o.id == s.organ_id ? 'selected' : ''}>${o.name}</option>`).join('')}
+                    </select>
+                    <select class="service-select" data-service-id="${s.id}" style="flex:1" ${!s.organ_id ? 'disabled' : ''} ${isReadOnly ? 'disabled' : ''}>
+                        ${s.organ_id && allServices[s.organ_id] ? 
+                            '<option value="">Selecionar serviço</option>' + allServices[s.organ_id].map(serv => `<option value="${serv.id}" ${serv.id == s.service_id ? 'selected' : ''}>${serv.name}</option>`).join('') :
+                            '<option value="">Selecione um órgão primeiro</option>'}
+                    </select>
+                    <button class="btn-remove-service" data-service-id="${s.id}" ${isReadOnly ? 'disabled' : ''}>🗑️ Remover</button>
+                </div>
+            `;
+        }
+        
+        const html = `
+            ${isReadOnly ? '<div class="readonly-indicator">✅ Atendimento finalizado — Visualização somente leitura. Clique em "Editar Atendimento" para modificar.</div>' : ''}
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px;">
+                <div class="attendance-header" style="margin-bottom:0;">
+                    <h2>${currentFamilyMember.name}</h2>
+                    <p>${currentMemberType === 'mother' ? 'Responsável familiar' : 'Filho(a)'}</p>
+                </div>
+                ${!isReadOnly ? '<button id="btnVoltarCadastro" class="btn-secondary" style="white-space:nowrap;flex-shrink:0;align-self:center;">← Cadastro complementar</button>' : ''}
+            </div>
+            <div class="services-container" id="servicesContainer">${servicesHtml}</div>
+            <button class="btn-add-row" id="addNewRowBtn" ${isReadOnly ? 'disabled' : ''}>+ Adicionar nova linha</button>
+        `;
+
+        document.getElementById('attendanceContent').innerHTML = html;
+
+        if(!isReadOnly) {
+            attachRowEvents();
+            document.getElementById('addNewRowBtn').onclick = () => addNewEmptyRow();
+            document.getElementById('btnVoltarCadastro').onclick = () => goBackToProfile();
+        }
+    }
+    
+    function attachRowEvents() {
+        document.querySelectorAll('.service-row').forEach(row => {
+            const organSelect = row.querySelector('.organ-select');
+            const serviceSelect = row.querySelector('.service-select');
+            const removeBtn = row.querySelector('.btn-remove-service');
+            const serviceId = row.dataset.id;
+            
+            organSelect.addEventListener('change', async (e) => {
+                const newOrganId = e.target.value;
+                const currentServiceId = row.dataset.id;
+                if(newOrganId) {
+                    serviceSelect.disabled = false;
+                    serviceSelect.innerHTML = '<option value="">Selecionar serviço</option>' + 
+                        allServices[newOrganId].map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                    
+                    if(currentServiceId) {
+                        await saveServiceRow(newOrganId, serviceSelect.value, currentServiceId);
+                        await updateCacheAndRefresh();
+                    }
+                } else {
+                    serviceSelect.disabled = true;
+                    serviceSelect.innerHTML = '<option value="">Selecione um órgão primeiro</option>';
+                    if(currentServiceId) {
+                        await deleteServiceRow(currentServiceId);
+                        await updateCacheAndRefresh();
+                    }
+                }
+            });
+            
+            serviceSelect.addEventListener('change', async (e) => {
+                const newOrganId = organSelect.value;
+                const newServiceId = e.target.value;
+                const currentServiceId = row.dataset.id;
+                if(newOrganId && newServiceId) {
+                    if(currentServiceId) {
+                        await saveServiceRow(newOrganId, newServiceId, currentServiceId);
+                    } else {
+                        const newId = await saveServiceRow(newOrganId, newServiceId, null);
+                        if(newId) row.dataset.id = newId;
+                    }
+                    await updateCacheAndRefresh();
+                    showAlertModal('Serviço salvo!', true);
+                }
+            });
+            
+            removeBtn.addEventListener('click', async () => {
+                const currentServiceId = row.dataset.id;
+                if(currentServiceId) {
+                    await deleteServiceRow(currentServiceId);
+                    await updateCacheAndRefresh();
+                    showAlertModal('Serviço removido!', true);
+                } else {
+                    const rowIndex = [...document.querySelectorAll('.service-row')].indexOf(row);
+                    if(rowIndex >= 0) currentMemberServices.splice(rowIndex, 1);
+                    row.remove();
+                }
+            });
+        });
+    }
+    
+    async function updateCacheAndRefresh() {
+        await loadMemberServices();
+        const cacheKey = `${currentAttendance.id}_${currentMemberType}_${currentFamilyMember.id}`;
+        servicesCache[cacheKey] = currentMemberServices;
+        renderServiceForm();
+    }
+    
+    async function addNewEmptyRow() {
+        // Snapshot current DOM selections to preserve unsaved partial state
+        document.querySelectorAll('.service-row').forEach((domRow, i) => {
+            if(i < currentMemberServices.length) {
+                const organVal = domRow.querySelector('.organ-select')?.value;
+                const serviceVal = domRow.querySelector('.service-select')?.value;
+                currentMemberServices[i].organ_id = organVal ? parseInt(organVal) : null;
+                currentMemberServices[i].service_id = serviceVal ? parseInt(serviceVal) : null;
+            }
+        });
+        currentMemberServices.push({ id: null, organ_id: null, service_id: null });
+        const cacheKey = `${currentAttendance.id}_${currentMemberType}_${currentFamilyMember.id}`;
+        servicesCache[cacheKey] = currentMemberServices;
+        renderServiceForm();
+    }
+    
+    async function generateReportData() {
+        if(!currentMother || !currentAttendance) return null;
+
+        const now = new Date();
+        const dd  = String(now.getDate()).padStart(2, '0');
+        const mm  = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        const dateStr = dd + '/' + mm + '/' + yyyy;
+
+        const hdrs = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` };
+
+        // Busca filhos e itens do atendimento em paralelo
+        const [childResp, itemsResp] = await Promise.all([
+            fetch(`${SUPABASE_URL}/rest/v1/children?select=*&mother_id=eq.${currentMother.id}&order=name`, { headers: hdrs }),
+            fetch(`${SUPABASE_URL}/rest/v1/attendance_items?attendance_id=eq.${currentAttendance.id}&select=*,organs(name),services(name)`, { headers: hdrs })
+        ]);
+        const children = childResp.ok ? await childResp.json() : [];
+        const allItems = itemsResp.ok ? await itemsResp.json() : [];
+
+        // Retorna somente { organ_name, service_name } — formato exato do ReportPayload
+        function itemsFor(memberType, memberId) {
+            return allItems
+                .filter(i => i.family_member_type === memberType && Number(i.family_member_id) === Number(memberId))
+                .filter(i => i.organ_name || i.organs?.name)
+                .map(i => ({
+                    organ_name:   i.organs?.name   || i.organ_name   || '',
+                    service_name: i.services?.name || i.service_name || ''
+                }));
+        }
+
+        // Retorna perfil mapeado para os campos exatos do ReportPayload (sem IDs internos do DB)
+        async function getProfile(memberType, memberId) {
+            const key = `${memberType}_${memberId}`;
+            const raw = profileCache[key] || await (async () => {
+                const r = await fetch(
+                    `${SUPABASE_URL}/rest/v1/member_profile?member_type=eq.${memberType}&member_id=eq.${memberId}&limit=1`,
+                    { headers: hdrs }
+                );
+                const d = r.ok ? await r.json() : [];
+                return d[0] || null;
+            })();
+            if(!raw) return undefined;
+            const mapped = {
+                escolaridade: raw.escolaridade || '',
+                raca_etnia:   raw.raca_etnia   || '',
+                genero:       raw.genero        || '',
+                idade:        Number(raw.idade) || 0
+            };
+            if(raw.obs) mapped.obs = raw.obs;
+            return mapped;
+        }
+
+        const [motherProfile, motherServices] = await Promise.all([
+            getProfile('mother', currentMother.id),
+            Promise.resolve(itemsFor('mother', currentMother.id))
+        ]);
+
+        const childrenData = await Promise.all(children.map(async c => {
+            const child = {
+                id:       c.id,
+                name:     c.name,
+                services: itemsFor('child', c.id),
+                profile:  await getProfile('child', c.id)
+            };
+            // age só incluído quando é número válido (evita "null anos" no PDF)
+            const age = parseInt(c.age);
+            if(!isNaN(age)) child.age = age;
+            return child;
+        }));
+
+        // Questionário: apenas os 6 campos do ReportPayload, sem o campo `id` interno
+        const q = currentQuestionnaire;
+        const questionnaire = {
+            homeless:           Boolean(q.homeless),
+            domestic_violence:  Boolean(q.domestic_violence),
+            protective_measure: Boolean(q.protective_measure),
+            children_school:    Boolean(q.children_school),
+            serious_illness:    Boolean(q.serious_illness)
+        };
+        if(q.obs) questionnaire.obs = q.obs;
+
+        const mother = {
+            id:       currentMother.id,
+            name:     currentMother.name,
+            services: motherServices
+        };
+        if(currentMother.birth_date) mother.birth_date   = currentMother.birth_date;
+        if(currentMother.cpf)        mother.cpf          = currentMother.cpf;
+        if(currentMother.observation) mother.observation = currentMother.observation;
+        if(motherProfile)            mother.profile      = motherProfile;
+
+        return { mother, questionnaire, children: childrenData, attendanceDate: dateStr };
+    }
+
+    async function sendReportViaEmail() {
+        try {
+            const reportData = await generateReportData();
+            if(!reportData) return;
+            const resp = await fetch(`${SUPABASE_URL}/functions/v1/send-report`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` },
+                body: JSON.stringify(reportData)
+            });
+            if(!resp.ok) {
+                const errText = await resp.text();
+                console.warn('Falha ao enviar relatório:', errText);
+            }
+        } catch(e) {
+            console.warn('Erro ao enviar relatório:', e);
+        }
+    }
+
+    window.finalizarAtendimento = async function(){
+        if(currentAttendance){
+            showConfirmModal('Deseja finalizar o atendimento desta família?', async () => {
+                await fetch(`${SUPABASE_URL}/rest/v1/attendances?id=eq.${currentAttendance.id}`, {
+                    method: 'PATCH',
+                    headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ is_finished: true, finished_at: new Date().toISOString() })
+                });
+                currentAttendance.is_finished = true;
+                adminCache.organs = null;
+                adminCache.families = null;
+
+                // Dispara em background — não trava a interface em caso de lentidão do SMTP
+                sendReportViaEmail()
+                    .then(() => console.log('Relatório enviado.'))
+                    .catch(e  => console.warn('Falha no envio:', e));
+
+                showAlertModal('Família finalizada! Relatório sendo enviado por e-mail...', true);
+                await selectMother(currentMother);
+            });
+        }
+    };
+    document.getElementById('btnFinalizar').onclick = window.finalizarAtendimento;
+
+    // ADMIN (mantido - código encurtado para caber no limite)
+    let adminModal = null;
+    let currentAdminTab = 'organs';
+    
+    document.getElementById('openAdminBtn').onclick = () => showPasswordModal(() => renderAdminPanel());
+    
+    function renderAdminPanel(){
+        if(adminModal) adminModal.remove();
+        adminModal = document.createElement('div'); adminModal.className = 'modal-overlay';
+        adminModal.innerHTML = `<div class="modal-container" style="max-width:1300px; width:95%; max-height:90vh; overflow-y:auto;"><div style="display:flex;justify-content:space-between;margin-bottom:20px;"><h2 style="color:#551E75;">Painel Administrativo</h2><span id="closeAdminX" style="cursor:pointer;font-size:28px;">&times;</span></div>
+            <div class="admin-tabs-container">
+                <button data-tab="organs" class="admin-tab-btn active">Órgãos Solicitados</button>
+                <button data-tab="families" class="admin-tab-btn">Famílias Atendidas</button>
+                <button data-tab="crudFamilies" class="admin-tab-btn">Famílias Cadastro</button>
+                <button data-tab="crudOrgans" class="admin-tab-btn">Órgãos e Serviços</button>
+                <button data-tab="enraizados" class="admin-tab-btn">📌 Dados Enraizados</button>
+                <button data-tab="homens" class="admin-tab-btn">👨 Homens</button>
+            </div>
+            <div id="adminTabContent" class="tab-content"><div class="loading-placeholder">Carregando...</div></div></div>`;
+        document.body.appendChild(adminModal);
+        document.getElementById('closeAdminX').onclick = () => adminModal.remove();
+        
+        const tabs = document.querySelectorAll('.admin-tab-btn');
+        tabs.forEach(btn => {
+            btn.onclick = async () => {
+                tabs.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentAdminTab = btn.dataset.tab;
+                const contentDiv = document.getElementById('adminTabContent');
+                contentDiv.innerHTML = '<div class="loading-container"><div class="spinner"></div><div>Carregando...</div></div>';
+                if(adminCache[currentAdminTab]) {
+                    setTimeout(() => { contentDiv.innerHTML = adminCache[currentAdminTab]; }, 100);
+                    return;
+                }
+                if(currentAdminTab === 'organs') await loadOrgansStats();
+                else if(currentAdminTab === 'families') await loadFamiliesList();
+                else if(currentAdminTab === 'crudFamilies') await loadCrudFamilies();
+                else if(currentAdminTab === 'crudOrgans') await loadCrudOrgans();
+                else if(currentAdminTab === 'enraizados') await loadDadosEnraizados();
+                else if(currentAdminTab === 'homens') await loadHomens();
+            };
+        });
+        loadOrgansStats();
+    }
+    
+    async function exportToExcel(data, filename, sheetName = 'Dados') {
+        const ws = XLSX.utils.aoa_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        XLSX.writeFile(wb, `${filename}_${new Date().toISOString().slice(0,19)}.xlsx`);
+        showAlertModal('Exportação concluída!', true);
+    }
+    
+    async function loadOrgansStats(){
+        try {
+            const finishedAttendances = await fetch(
+                `${SUPABASE_URL}/rest/v1/attendances?select=id&is_finished=eq.true`,
+                { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }
+            ).then(r=>r.json());
+
+            if(!finishedAttendances.length) {
+                document.getElementById('adminTabContent').innerHTML = '<div class="loading-placeholder">Nenhum atendimento finalizado ainda. Os dados aparecerão aqui após a finalização de um atendimento.</div>';
+                return;
+            }
+
+            const finishedIds = finishedAttendances.map(a => a.id).join(',');
+            const items = await fetch(
+                `${SUPABASE_URL}/rest/v1/attendance_items?select=*&attendance_id=in.(${finishedIds})`,
+                { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }
+            ).then(r=>r.json());
+
+            let organMap = new Map();
+            let maxTotal = 0;
+            items.forEach(i => {
+                if(i.organ_name){
+                    if(!organMap.has(i.organ_name)) organMap.set(i.organ_name, { total:0, services: new Map() });
+                    let org = organMap.get(i.organ_name);
+                    org.total +=1;
+                    if(i.service_name) org.services.set(i.service_name, (org.services.get(i.service_name)||0)+1);
+                    if(org.total > maxTotal) maxTotal = org.total;
+                }
+            });
+            let sortedOrgans = Array.from(organMap.entries()).sort((a,b)=>b[1].total - a[1].total);
+
+            let html = `<div style="margin-bottom:20px;"><button id="exportOrgansExcel" class="btn-primary">📎 Exportar Órgãos e Serviços (Excel)</button></div>`;
+            if(sortedOrgans.length === 0) {
+                html += '<div class="loading-placeholder">Nenhum serviço registrado nos atendimentos finalizados.</div>';
+            } else {
+                html += `<div class="stats-grid">`;
+                for(let [orgName, data] of sortedOrgans){
+                    let percentage = maxTotal > 0 ? (data.total / maxTotal) * 100 : 0;
+                    let sortedServices = Array.from(data.services.entries()).sort((a,b)=>b[1]-a[1]);
+                    html += `<div class="stat-card"><h3>${orgName}</h3>
+                        <div style="display:flex;justify-content:space-between;padding:8px 0;"><span>Total solicitações:</span><strong>${data.total}</strong></div>
+                        <div class="bar-chart"><div class="bar-fill" style="width: ${percentage}%;">${data.total}</div></div>
+                        <div class="service-list"><strong>Serviços solicitados (decrescente):</strong>${sortedServices.map(([srvName, qtd])=>`<div class="service-item-stat"><span>${srvName}</span><span>${qtd} vez(es)</span></div>`).join('')}</div></div>`;
+                }
+                html += `</div>`;
+            }
+            document.getElementById('adminTabContent').innerHTML = html;
+
+            document.getElementById('exportOrgansExcel').onclick = () => {
+                let wsData = [['RELATÓRIO DE ÓRGÃOS E SERVIÇOS SOLICITADOS'], [], ['Órgão', 'Total Solicitações', 'Serviços (quantidade)']];
+                for(let [orgName, data] of sortedOrgans){
+                    let servText = Array.from(data.services.entries()).map(([s,q])=>`${s} (${q})`).join('; ');
+                    wsData.push([orgName, data.total, servText]);
+                }
+                exportToExcel(wsData, 'orgaos_solicitados', 'Orgaos_Solicitados');
+            };
+        } catch(e) {
+            document.getElementById('adminTabContent').innerHTML = '<div class="loading-placeholder">Erro ao carregar dados</div>';
+        }
+    }
+    
+    async function loadFamiliesList(){
+        try {
+            const [items, attendances, allChildren, questionnaires, memberProfiles] = await Promise.all([
+                fetch(`${SUPABASE_URL}/rest/v1/attendance_items?select=*,attendance_id,family_member_type,family_member_id`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json()),
+                fetch(`${SUPABASE_URL}/rest/v1/attendances?select=*,mothers(name,id)&is_finished=eq.true`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json()),
+                fetch(`${SUPABASE_URL}/rest/v1/children?select=*`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json()),
+                fetch(`${SUPABASE_URL}/rest/v1/questionnaires?select=*`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json()),
+                fetch(`${SUPABASE_URL}/rest/v1/member_profile?select=*`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json())
+            ]);
+            
+            let html = `<div style="margin-bottom:20px;"><button id="exportFamiliesDetailExcel" class="btn-primary">📎 Exportar Todas Famílias (Excel)</button></div>`;
+            html += `<div class="families-container"><h3>Famílias com Atendimento Finalizado</h3>`;
+            
+            if(attendances.length === 0) {
+                html += '<p style="text-align:center;padding:40px;">Nenhuma família com atendimento finalizado</p>';
+            }
+            
+            for(let att of attendances){
+                let familyItems = items.filter(i => i.attendance_id === att.id);
+                let mother = att.mothers;
+                let motherServices = familyItems.filter(i => i.family_member_type === 'mother');
+                let childrenServices = familyItems.filter(i => i.family_member_type === 'child');
+                let q = questionnaires.find(q => q.mother_id === att.mother_id);
+                
+                let motherProfile = memberProfiles.find(p => p.member_type === 'mother' && p.member_id === att.mother_id);
+                let motherServicesList = motherServices.length ? motherServices.map(s => `${s.organ_name}: ${s.service_name}`).join(', ') : 'Nenhum serviço solicitado';
+                let childrenList = [];
+                let processedChildren = new Set();
+                for(let child of childrenServices){
+                    if(!processedChildren.has(child.family_member_id)){
+                        processedChildren.add(child.family_member_id);
+                        let childInfo = allChildren.find(c => c.id === child.family_member_id);
+                        let childSpecific = familyItems.filter(i => i.family_member_type === 'child' && i.family_member_id === child.family_member_id);
+                        let childProfile = memberProfiles.find(p => p.member_type === 'child' && p.member_id === child.family_member_id);
+                        childrenList.push({ name: childInfo?.name || 'Sem nome', services: childSpecific.map(s => `${s.organ_name}: ${s.service_name}`).join(', '), profile: childProfile || null });
+                    }
+                }
+                let questionnaireFlags = '';
+                let obsText = '';
+                if(q) {
+                    let parts = [];
+                    if(q.homeless) parts.push('Situação de rua');
+                    if(q.domestic_violence) parts.push('Violência doméstica');
+                    if(q.protective_measure) parts.push('Medida protetiva');
+                    if(q.children_school) parts.push('Filhos na escola');
+                    if(q.serious_illness) parts.push('Doença grave');
+                    questionnaireFlags = parts.join(', ');
+                    obsText = q.obs || '';
+                }
+                let expandId = `expand-${att.id}`;
+                html += `<div class="family-detail-card">
+                    <h4 onclick="toggleExpand('${expandId}')">👪 ${mother?.name || 'N/A'} <span class="expand-icon">▼</span></h4>
+                    <div id="${expandId}" class="family-expandable">
+                        <div class="member-detail"><strong>Mãe</strong><div class="services-list-small">${motherServicesList}</div>${motherProfile ? `<div class="services-list-small" style="color:#7A4895;margin-top:4px;">📋 ${motherProfile.escolaridade} · ${motherProfile.raca_etnia} · ${motherProfile.genero} · ${motherProfile.idade} anos</div>` : ''}</div>`;
+                if(questionnaireFlags) {
+                    html += `<div class="member-detail"><strong>Questionário</strong><div class="services-list-small">${questionnaireFlags}</div></div>`;
+                }
+                if(obsText) {
+                    html += `<div class="member-detail"><strong>Observações</strong><div class="services-list-small">${obsText}</div></div>`;
+                }
+                for(let child of childrenList){
+                    html += `<div class="member-detail"><strong>Filho(a): ${child.name}</strong><div class="services-list-small">${child.services || 'Nenhum serviço solicitado'}</div>${child.profile ? `<div class="services-list-small" style="color:#7A4895;margin-top:4px;">📋 ${child.profile.escolaridade} · ${child.profile.raca_etnia} · ${child.profile.genero} · ${child.profile.idade} anos</div>` : ''}</div>`;
+                }
+                html += `<div class="action-buttons-fam"><button class="btn-danger" onclick="event.stopPropagation(); requestDeleteAttendance(${att.id})">🗑️ Remover Atendimento</button></div></div></div>`;
+            }
+            html += `</div>`;
+            adminCache.families = html;
+            document.getElementById('adminTabContent').innerHTML = html;
+            
+            document.getElementById('exportFamiliesDetailExcel').onclick = () => {
+                let wsData = [['FAMÍLIAS ATENDIDAS - RELATÓRIO COMPLETO'], [], ['Família', 'Status', 'Membro', 'Órgão/Serviço', 'Escolaridade', 'Raça/Etnia', 'Gênero', 'Idade', 'Questionário', 'Observações']];
+                for(let att of attendances){
+                    let familyItems = items.filter(i => i.attendance_id === att.id);
+                    let mother = att.mothers;
+                    let q = questionnaires.find(q => q.mother_id === att.mother_id);
+                    let mProf = memberProfiles.find(p => p.member_type === 'mother' && p.member_id === att.mother_id);
+                    let questionnaireText = '';
+                    let obsExcel = '';
+                    if(q) {
+                        let parts = [];
+                        if(q.homeless) parts.push('Rua');
+                        if(q.domestic_violence) parts.push('Violência');
+                        if(q.protective_measure) parts.push('Medida protetiva');
+                        if(q.children_school) parts.push('Escola');
+                        if(q.serious_illness) parts.push('Doença grave');
+                        questionnaireText = parts.join(', ');
+                        obsExcel = q.obs || '';
+                    }
+                    let motherServices = familyItems.filter(i => i.family_member_type === 'mother');
+                    if(motherServices.length) motherServices.forEach(ms => wsData.push([mother?.name || 'N/A', 'Finalizado', 'Mãe', `${ms.organ_name}: ${ms.service_name}`, mProf?.escolaridade||'', mProf?.raca_etnia||'', mProf?.genero||'', mProf?.idade??'', questionnaireText, obsExcel]));
+                    else wsData.push([mother?.name || 'N/A', 'Finalizado', 'Mãe', 'Nenhum serviço', mProf?.escolaridade||'', mProf?.raca_etnia||'', mProf?.genero||'', mProf?.idade??'', questionnaireText, obsExcel]);
+                    let childrenServices = familyItems.filter(i => i.family_member_type === 'child');
+                    for(let cs of childrenServices){
+                        let childInfo = allChildren.find(c => c.id === cs.family_member_id);
+                        let cProf = memberProfiles.find(p => p.member_type === 'child' && p.member_id === cs.family_member_id);
+                        wsData.push([mother?.name || 'N/A', 'Finalizado', `Filho: ${childInfo?.name || 'Sem nome'}`, `${cs.organ_name}: ${cs.service_name}`, cProf?.escolaridade||'', cProf?.raca_etnia||'', cProf?.genero||'', cProf?.idade??'', '', '']);
+                    }
+                }
+                exportToExcel(wsData, 'familias_atendidas', 'Familias_Atendidas');
+            };
+        } catch(e) { 
+            document.getElementById('adminTabContent').innerHTML = '<div class="loading-placeholder">Erro ao carregar dados</div>';
+        }
+    }
+    
+    window.requestDeleteAttendance = async function(attendanceId) {
+        showPasswordModal(async () => {
+            showConfirmModal('Remover todo o atendimento desta família? Cadastros complementares e questionário também serão apagados.', async () => {
+                const hdrs = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` };
+
+                // Buscar mother_id e filhos antes de deletar
+                const attResp = await fetch(`${SUPABASE_URL}/rest/v1/attendances?id=eq.${attendanceId}&select=mother_id`, { headers: hdrs });
+                const attData = attResp.ok ? await attResp.json() : [];
+                const motherId = attData[0]?.mother_id;
+
+                let childrenIds = [];
+                if(motherId) {
+                    const childResp = await fetch(`${SUPABASE_URL}/rest/v1/children?select=id&mother_id=eq.${motherId}`, { headers: hdrs });
+                    const childData = childResp.ok ? await childResp.json() : [];
+                    childrenIds = childData.map(c => c.id);
+                }
+
+                // Deletar itens e o atendimento
+                await fetch(`${SUPABASE_URL}/rest/v1/attendance_items?attendance_id=eq.${attendanceId}`, { method:'DELETE', headers: hdrs });
+                await fetch(`${SUPABASE_URL}/rest/v1/attendances?id=eq.${attendanceId}`, { method:'DELETE', headers: hdrs });
+
+                // Deletar cadastros complementares e questionário — reset completo do ciclo
+                if(motherId) {
+                    await Promise.all([
+                        fetch(`${SUPABASE_URL}/rest/v1/member_profile?member_type=eq.mother&member_id=eq.${motherId}`, { method:'DELETE', headers: hdrs }),
+                        fetch(`${SUPABASE_URL}/rest/v1/questionnaires?mother_id=eq.${motherId}`, { method:'DELETE', headers: hdrs })
+                    ]);
+                    delete profileCache[`mother_${motherId}`];
+                    delete questionnaireCache[motherId];
+                }
+                for(const childId of childrenIds) {
+                    await fetch(`${SUPABASE_URL}/rest/v1/member_profile?member_type=eq.child&member_id=eq.${childId}`, { method:'DELETE', headers: hdrs });
+                    delete profileCache[`child_${childId}`];
+                }
+
+                // Limpar cache de serviços do atendimento removido
+                for(const key of Object.keys(servicesCache)) {
+                    if(key.startsWith(`${attendanceId}_`)) delete servicesCache[key];
+                }
+
+                // Resetar estado ativo se for o atendimento em tela
+                if(currentAttendance && currentAttendance.id === attendanceId) {
+                    currentAttendance = null;
+                    currentFamilyMember = null;
+                    currentMemberType = null;
+                    currentMemberServices = [];
+                    currentQuestionnaire = { id: null, homeless: false, domestic_violence: false, protective_measure: false, children_school: false, serious_illness: false, obs: '' };
+                    document.getElementById('attendanceContent').innerHTML = '<div style="text-align:center;color:#a78bfa;padding:60px;">Selecione um familiar à esquerda</div>';
+                    document.getElementById('btnFinalizar').style.display = 'none';
+                    document.getElementById('btnEditFamily').style.display = 'none';
+                    document.querySelector('.attendance-area').classList.remove('finished');
+                }
+
+                showAlertModal('Atendimento e cadastros complementares removidos com sucesso!', true);
+                adminCache.families = null;
+                adminCache.organs = null;
+                await loadFamiliesList();
+            });
+        });
+    };
+    
+    window.toggleExpand = function(id) {
+        let element = document.getElementById(id);
+        if(element) element.classList.toggle('show');
+    };
+    
+    async function loadCrudFamilies(){
+        try {
+            const [mothers, allChildren] = await Promise.all([
+                fetch(`${SUPABASE_URL}/rest/v1/mothers?select=*&order=name`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json()),
+                fetch(`${SUPABASE_URL}/rest/v1/children?select=*&order=name`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json())
+            ]);
+            const childrenByMother = {};
+            for(let child of allChildren) {
+                if(!childrenByMother[child.mother_id]) childrenByMother[child.mother_id] = [];
+                childrenByMother[child.mother_id].push(child);
+            }
+            let html = `<button onclick="window.showFullMotherRegistration(false)" class="btn-primary">+ Adicionar Nova Mãe</button><div style="margin-top:20px;">`;
+            for(let m of mothers){
+                const children = childrenByMother[m.id] || [];
+                const childrenItemsHtml = children.length > 0
+                    ? children.map(c => {
+                        const details = [c.genero, c.raca, c.cpf ? `CPF: ${c.cpf}` : ''].filter(Boolean).join(' · ');
+                        return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0 4px 20px;flex-wrap:wrap;">
+                            <span style="font-size:0.82rem;color:#551E75;">👤 ${c.name}${c.age != null ? ` (${c.age} anos)` : ''}</span>
+                            ${details ? `<span style="font-size:0.78rem;color:#a78bfa;">— ${details}</span>` : ''}
+                            <button onclick="editChildFromAdmin(${c.id})" class="btn-primary" style="padding:3px 10px;font-size:0.75rem;min-height:unset;">Editar</button>
+                        </div>`;
+                    }).join('')
+                    : `<div style="margin:6px 0 0 20px;font-size:0.8rem;color:#a78bfa;">Nenhum filho cadastrado</div>`;
+                html += `<div style="background:#faf5ff;margin:12px 0;padding:16px;border-radius:20px;">
+                    <strong style="color:#7A4895;">${m.name}</strong>
+                    <button onclick="editMotherFromAdmin(${m.id})" class="btn-primary" style="background:#7A4895; margin-left:10px;">Editar</button>
+                    <button onclick="deleteMotherFromAdmin(${m.id})" class="btn-danger">Excluir</button>
+                    <div style="margin-top:10px;font-size:0.82rem;color:#7A4895;font-weight:700;">👶 Filhos:</div>
+                    ${childrenItemsHtml}
+                </div>`;
+            }
+            html += `</div>`;
+            adminCache.crudFamilies = html;
+            document.getElementById('adminTabContent').innerHTML = html;
+        } catch(e) {
+            document.getElementById('adminTabContent').innerHTML = '<div class="loading-placeholder">Erro ao carregar dados. Tente novamente.</div>';
+        }
+    }
+    
+    window.editMotherFromAdmin = async (id) => {
+        const resp = await fetch(`${SUPABASE_URL}/rest/v1/mothers?id=eq.${id}`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+        if(resp.ok) { const data = await resp.json(); if(data && data[0]) window.showFullMotherRegistration(true, data[0]); }
+    };
+
+    window.editChildFromAdmin = async (id) => {
+        const resp = await fetch(`${SUPABASE_URL}/rest/v1/children?id=eq.${id}`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+        if(!resp.ok) { showAlertModal('Erro ao carregar dados do filho.', false); return; }
+        const data = await resp.json();
+        const child = data[0];
+        if(!child) { showAlertModal('Filho(a) não encontrado.', false); return; }
+
+        const racaOpts = ['Preta','Parda','Branca','Amarela','Indígena','Prefere não informar'];
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal-container">
+            <h3>Editar Filho(a)</h3>
+            <div class="form-group"><label>Nome completo *</label><input type="text" id="editChildName" value="${(child.name||'').replace(/"/g,'&quot;')}"></div>
+            <div class="form-group"><label>Idade</label><input type="number" id="editChildAge" min="0" max="120" value="${child.age != null ? child.age : ''}"></div>
+            <div class="form-group"><label>CPF</label><input type="text" id="editChildCpf" placeholder="000.000.000-00" maxlength="14" value="${(child.cpf||'').replace(/"/g,'&quot;')}"></div>
+            <div class="form-group"><label>Data de Nascimento</label><input type="date" id="editChildDataNasc" value="${child.data_nascimento||''}"></div>
+            <div class="form-group"><label>Gênero</label>
+                <select id="editChildGenero">
+                    <option value="">Selecionar...</option>
+                    <option ${child.genero==='Masculino'?'selected':''}>Masculino</option>
+                    <option ${child.genero==='Feminino'?'selected':''}>Feminino</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Raça/Etnia</label>
+                <select id="editChildRaca">
+                    <option value="">Selecionar...</option>
+                    ${racaOpts.map(o => `<option ${child.raca===o?'selected':''}>${o}</option>`).join('')}
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button id="saveEditChildBtn" class="btn-primary">Salvar Alterações</button>
+                <button onclick="this.closest('.modal-overlay').remove()" class="btn-secondary">Cancelar</button>
+            </div>
+        </div>`;
+        document.body.appendChild(modal);
+
+        modal.querySelector('#editChildCpf').addEventListener('input', function() {
+            let v = this.value.replace(/\D/g,'').slice(0,11);
+            if(v.length<=3){this.value=v;return;}
+            if(v.length<=6){this.value=v.slice(0,3)+'.'+v.slice(3);return;}
+            if(v.length<=9){this.value=v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6);return;}
+            this.value=v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6,9)+'-'+v.slice(9);
+        });
+
+        modal.querySelector('#saveEditChildBtn').onclick = async () => {
+            const name = modal.querySelector('#editChildName').value.trim();
+            if(!name) { showAlertModal('Nome é obrigatório.', false); return; }
+            const age           = modal.querySelector('#editChildAge').value;
+            const cpf           = modal.querySelector('#editChildCpf').value.trim() || null;
+            const dataNasc      = modal.querySelector('#editChildDataNasc').value || null;
+            const genero        = modal.querySelector('#editChildGenero').value || null;
+            const raca          = modal.querySelector('#editChildRaca').value || null;
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/children?id=eq.${id}`, {
+                method: 'PATCH',
+                headers: {'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json'},
+                body: JSON.stringify({ name, age: age || null, cpf, data_nascimento: dataNasc, genero, raca })
+            });
+            if(res.ok) {
+                showAlertModal('Dados do(a) filho(a) atualizados com sucesso!', true);
+                modal.remove();
+                adminCache.crudFamilies = null;
+                if(adminModal && document.body.contains(adminModal) && currentAdminTab === 'crudFamilies') await loadCrudFamilies();
+                if(currentMother) await loadFamilyTree(currentMother.id);
+            } else {
+                showAlertModal('Erro ao salvar: ' + (await res.text()), false);
+            }
+        };
+    };
+    
+    window.deleteMotherFromAdmin = async (id) => {
+        showConfirmModal('Excluir esta mãe e todos os filhos e atendimentos vinculados?', async () => {
+            const [attendances, childrenToDelete] = await Promise.all([
+                fetch(`${SUPABASE_URL}/rest/v1/attendances?select=id&mother_id=eq.${id}`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json()),
+                fetch(`${SUPABASE_URL}/rest/v1/children?select=id&mother_id=eq.${id}`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json())
+            ]);
+            for(let att of attendances){
+                await fetch(`${SUPABASE_URL}/rest/v1/attendance_items?attendance_id=eq.${att.id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+            }
+            await fetch(`${SUPABASE_URL}/rest/v1/questionnaires?mother_id=eq.${id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+            await fetch(`${SUPABASE_URL}/rest/v1/member_profile?member_type=eq.mother&member_id=eq.${id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+            for(let child of childrenToDelete) {
+                await fetch(`${SUPABASE_URL}/rest/v1/member_profile?member_type=eq.child&member_id=eq.${child.id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+            }
+            await fetch(`${SUPABASE_URL}/rest/v1/children?mother_id=eq.${id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+            await fetch(`${SUPABASE_URL}/rest/v1/attendances?mother_id=eq.${id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+            await fetch(`${SUPABASE_URL}/rest/v1/mothers?id=eq.${id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+            delete profileCache[`mother_${id}`];
+            for(let child of childrenToDelete) delete profileCache[`child_${child.id}`];
+            showAlertModal('Mãe e todos os dados vinculados excluídos com sucesso!', true);
+            if(currentMother && currentMother.id === id) {
+                currentMother = null; currentAttendance = null; currentFamilyMember = null;
+                currentMemberType = null; currentMemberServices = [];
+                servicesCache = {}; questionnaireCache = {};
+                document.getElementById('searchMother').value = '';
+                document.getElementById('familyTree').innerHTML = '<div style="color:#a78bfa;text-align:center;padding:40px;">Pesquise uma mãe ou cadastre uma nova</div>';
+                document.getElementById('attendanceContent').innerHTML = '<div style="text-align:center;color:#a78bfa;padding:60px;">Selecione um familiar à esquerda</div>';
+                document.getElementById('btnFinalizar').style.display = 'none';
+                document.getElementById('btnEditFamily').style.display = 'none';
+                document.querySelector('.attendance-area').classList.remove('finished');
+            }
+            adminCache.crudFamilies = null;
+            adminCache.organs = null;
+            adminCache.families = null;
+            await loadAllMothers();
+            await loadCrudFamilies();
+        });
+    };
+    
+    window.showFullOrganRegistration = function() {
+        let modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal-container" style="max-width:800px;"><h3 style="color:#551E75;">Cadastro de Novo Órgão</h3>
+            <div class="form-group"><label>Nome do Órgão *</label><input type="text" id="newOrganName" placeholder="Ex: Secretaria de Saúde"></div>
+            <div class="form-group"><label>Serviços</label><div id="servicesList"><div class="child-row"><input type="text" placeholder="Nome do serviço" class="service-name-input" style="flex:1"></div></div><button type="button" class="btn-add-child" id="addServiceField">+ Adicionar serviço</button></div>
+            <div class="modal-buttons"><button id="saveNewOrganBtn" class="btn-primary">Salvar Órgão</button><button id="cancelNewOrganBtn" class="btn-secondary">Cancelar</button></div></div>`;
+        document.body.appendChild(modal);
+        
+        document.getElementById('addServiceField').onclick = () => {
+            let container = document.getElementById('servicesList');
+            let div = document.createElement('div'); div.className = 'child-row';
+            div.innerHTML = `<input type="text" placeholder="Nome do serviço" class="service-name-input" style="flex:1"><button type="button" class="btn-remove-child" onclick="this.parentElement.remove()">X</button>`;
+            container.appendChild(div);
+        };
+        
+        modal.querySelector('#saveNewOrganBtn').onclick = async () => {
+            let organName = document.getElementById('newOrganName').value;
+            if(!organName) { showAlertModal('Nome do órgão é obrigatório', false); return; }
+            try {
+                const checkRes = await fetch(`${SUPABASE_URL}/rest/v1/organs?name=eq.${encodeURIComponent(organName)}`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+                const existing = await checkRes.json();
+                if(existing && existing.length > 0) { showAlertModal('Órgão já existe no sistema!', false); modal.remove(); return; }
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/organs`, { method:'POST', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json','Prefer':'return=representation' }, body: JSON.stringify({ name: organName }) });
+                if(res.ok){
+                    let newOrgan = (await res.json())[0];
+                    let serviceInputs = document.querySelectorAll('.service-name-input');
+                    for(let i=0; i<serviceInputs.length; i++){
+                        if(serviceInputs[i].value){
+                            await fetch(`${SUPABASE_URL}/rest/v1/services`, { method:'POST', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json' }, body: JSON.stringify({ organ_id: newOrgan.id, name: serviceInputs[i].value }) });
+                        }
+                    }
+                    showAlertModal('Órgão cadastrado com sucesso!', true);
+                    adminCache.crudOrgans = null;
+                    adminCache.organs = null;
+                    modal.remove();
+                    loadCrudOrgans();
+                    reloadOrgansAndServices();
+                } else { modal.remove(); loadCrudOrgans(); }
+            } catch(e) { modal.remove(); loadCrudOrgans(); }
+        };
+        modal.querySelector('#cancelNewOrganBtn').onclick = () => modal.remove();
+    };
+    
+    window.editOrganFromAdmin = async function(id) {
+        let organ = await fetch(`${SUPABASE_URL}/rest/v1/organs?id=eq.${id}`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json());
+        let modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal-container" style="max-width:800px;"><h3 style="color:#551E75;">Editar Órgão</h3>
+            <div class="form-group"><label>Nome do Órgão *</label><input type="text" id="editOrganName" placeholder="Nome do órgão" value="${(organ[0]?.name || '').replace(/"/g, '&quot;')}"></div>
+            <div class="modal-buttons"><button id="saveEditOrganBtn" class="btn-primary">Salvar Alterações</button><button id="cancelEditOrganBtn" class="btn-secondary">Cancelar</button></div></div>`;
+        document.body.appendChild(modal);
+        modal.querySelector('#saveEditOrganBtn').onclick = async () => {
+            let newName = document.getElementById('editOrganName').value;
+            if(!newName) { showAlertModal('Nome do órgão é obrigatório', false); return; }
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/organs?id=eq.${id}`, { method:'PATCH', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json' }, body: JSON.stringify({ name: newName }) });
+            if(res.ok) {
+                showAlertModal('Órgão editado com sucesso!', true);
+                adminCache.crudOrgans = null;
+                adminCache.organs = null;
+                modal.remove();
+                loadCrudOrgans();
+                reloadOrgansAndServices();
+            } else { showAlertModal('Erro ao editar órgão', false); }
+        };
+        modal.querySelector('#cancelEditOrganBtn').onclick = () => modal.remove();
+    };
+    
+    window.addServiceToOrganPrompt = async function(organId) {
+        let organ = await fetch(`${SUPABASE_URL}/rest/v1/organs?id=eq.${organId}`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json());
+        let organName = organ[0]?.name || 'Órgão';
+        let modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal-container" style="max-width:500px;"><h3 style="color:#551E75;">Adicionar Serviço</h3>
+            <div class="form-group"><label>Órgão</label><input type="text" value="${organName}" disabled style="background:#f3e8ff;"></div>
+            <div class="form-group"><label>Nome do Serviço *</label><input type="text" id="newServiceName" placeholder="Ex: Atendimento psicológico"></div>
+            <div class="modal-buttons"><button id="saveNewServiceBtn" class="btn-primary">Salvar Serviço</button><button id="cancelNewServiceBtn" class="btn-secondary">Cancelar</button></div></div>`;
+        document.body.appendChild(modal);
+        modal.querySelector('#saveNewServiceBtn').onclick = async () => {
+            let serviceName = document.getElementById('newServiceName').value;
+            if(!serviceName) { showAlertModal('Nome do serviço é obrigatório', false); return; }
+            try {
+                const checkRes = await fetch(`${SUPABASE_URL}/rest/v1/services?organ_id=eq.${organId}&name=eq.${encodeURIComponent(serviceName)}`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+                const existing = await checkRes.json();
+                if(existing && existing.length > 0) { showAlertModal('Serviço já existe neste órgão!', false); modal.remove(); return; }
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/services`, { method:'POST', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json' }, body: JSON.stringify({ organ_id: organId, name: serviceName }) });
+                if(res.ok){
+                    showAlertModal('Serviço adicionado com sucesso!', true);
+                    adminCache.crudOrgans = null;
+                    adminCache.organs = null;
+                    modal.remove();
+                    loadCrudOrgans();
+                    reloadOrgansAndServices();
+                } else { showAlertModal('Erro ao adicionar serviço', false); modal.remove(); }
+            } catch(e) { showAlertModal('Erro: ' + e.message, false); modal.remove(); }
+        };
+        modal.querySelector('#cancelNewServiceBtn').onclick = () => modal.remove();
+    };
+    
+    window.editServicePrompt = async function(id) { 
+        let service = await fetch(`${SUPABASE_URL}/rest/v1/services?id=eq.${id}`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json());
+        let modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `<div class="modal-container" style="max-width:500px;"><h3 style="color:#551E75;">Editar Serviço</h3>
+            <div class="form-group"><label>Nome do Serviço</label><input type="text" id="editServiceName" value="${(service[0]?.name || '').replace(/"/g, '&quot;')}"></div>
+            <div class="modal-buttons"><button id="saveEditServiceBtn" class="btn-primary">Salvar Alterações</button><button id="cancelEditServiceBtn" class="btn-secondary">Cancelar</button></div></div>`;
+        document.body.appendChild(modal);
+        modal.querySelector('#saveEditServiceBtn').onclick = async () => {
+            let newName = document.getElementById('editServiceName').value;
+            if(!newName) { showAlertModal('Nome do serviço é obrigatório', false); return; }
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/services?id=eq.${id}`, { method:'PATCH', headers:{ 'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json' }, body: JSON.stringify({ name: newName }) });
+            if(res.ok) {
+                showAlertModal('Serviço editado com sucesso!', true);
+                adminCache.crudOrgans = null;
+                adminCache.organs = null;
+                modal.remove();
+                loadCrudOrgans();
+                reloadOrgansAndServices();
+            } else { showAlertModal('Erro ao editar serviço', false); }
+        };
+        modal.querySelector('#cancelEditServiceBtn').onclick = () => modal.remove();
+    };
+    
+    window.deleteServicePrompt = async function(id) { 
+        showConfirmModal('Excluir este serviço?', async () => { 
+            await fetch(`${SUPABASE_URL}/rest/v1/services?id=eq.${id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+            adminCache.crudOrgans = null;
+            adminCache.organs = null;
+            loadCrudOrgans();
+            reloadOrgansAndServices();
+        }); 
+    };
+    
+    window.deleteOrganPrompt = async function(id, organName) {
+        showConfirmModal(`Excluir o órgão "${organName}" e todos os seus serviços? Esta ação também removerá todos os atendimentos relacionados a este órgão.`, async () => { 
+            await fetch(`${SUPABASE_URL}/rest/v1/services?organ_id=eq.${id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+            await fetch(`${SUPABASE_URL}/rest/v1/attendance_items?organ_id=eq.${id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} });
+            await fetch(`${SUPABASE_URL}/rest/v1/organs?id=eq.${id}`, { method:'DELETE', headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }); 
+            showAlertModal(`Órgão "${organName}" e todos os seus dados foram excluídos com sucesso!`, true);
+            adminCache.crudOrgans = null;
+            adminCache.organs = null;
+            adminCache.families = null;
+            await loadCrudOrgans();
+            await loadOrgansStats();
+            await loadFamiliesList();
+            await reloadOrgansAndServices();
+        }); 
+    };
+    
+    async function loadCrudOrgans(){
+        let organs = await fetch(`${SUPABASE_URL}/rest/v1/organs?select=*,services(*)`, { headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`} }).then(r=>r.json());
+        let html = `<button onclick="window.showFullOrganRegistration()" class="btn-primary">+ Adicionar Novo Órgão</button>`;
+        for(let o of organs){
+            html += `<div class="organ-card"><h4>${o.name}</h4>
+                <div style="margin-bottom:12px;"><button onclick="editOrganFromAdmin(${o.id})" class="btn-primary" style="background:#7A4895;">Editar Órgão</button> <button onclick="deleteOrganPrompt(${o.id}, '${o.name.replace(/'/g, "\\'")}')" class="btn-danger">Excluir Órgão</button></div>
+                <div><strong>Serviços:</strong><br>`;
+            if(o.services && o.services.length){
+                for(let s of o.services){
+                    html += `<span class="service-tag">${s.name} <button onclick="editServicePrompt(${s.id})" class="btn-primary" style="padding:2px 8px;margin-left:5px;background:#7A4895;">✏️</button> <button onclick="deleteServicePrompt(${s.id})" class="btn-danger" style="padding:2px 8px;">✖️</button></span>`;
+                }
+            } else { html += '<span style="color:#a78bfa;">Nenhum serviço cadastrado</span>'; }
+            html += `<div style="margin-top:12px;"><button onclick="addServiceToOrganPrompt(${o.id})" class="btn-primary" style="background:#f3e8ff;color:#7A4895;">+ Adicionar Serviço</button></div></div></div>`;
+        }
+        adminCache.crudOrgans = html;
+        document.getElementById('adminTabContent').innerHTML = html;
+    }
+    
+    async function loadDadosEnraizados() {
+        try {
+            const hdrs = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` };
+            const [mothers, attendances, profiles, questionnaires] = await Promise.all([
+                fetch(`${SUPABASE_URL}/rest/v1/mothers?select=id,name&order=name`, { headers: hdrs }).then(r => r.json()),
+                fetch(`${SUPABASE_URL}/rest/v1/attendances?select=mother_id`, { headers: hdrs }).then(r => r.json()),
+                fetch(`${SUPABASE_URL}/rest/v1/member_profile?select=member_type,member_id&member_type=eq.mother`, { headers: hdrs }).then(r => r.json()),
+                fetch(`${SUPABASE_URL}/rest/v1/questionnaires?select=mother_id`, { headers: hdrs }).then(r => r.json())
+            ]);
+
+            const withAttendances   = new Set(attendances.map(a => a.mother_id));
+            const withProfile       = new Set(profiles.map(p => p.member_id));
+            const withQuestionnaire = new Set(questionnaires.map(q => q.mother_id));
+
+            // Botão verde se tem atendimento OU cadastro complementar da mãe (perfil/questionário)
+            function hasData(id) {
+                return withAttendances.has(id) || withProfile.has(id) || withQuestionnaire.has(id);
+            }
+
+            const total    = mothers.length;
+            const comDados = mothers.filter(m => hasData(m.id)).length;
+
+            let rows = '';
+            for(const m of mothers) {
+                const active   = hasData(m.id);
+                const nameSafe = m.name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                rows += `
+                    <div class="enraizados-row" data-name="${m.name.toLowerCase()}">
+                        <span class="enraizados-name">${m.name}</span>
+                        <button class="btn-resetar ${active ? 'btn-resetar-active' : 'btn-resetar-inactive'}"
+                            ${active ? `onclick="window.resetarFamilia(${m.id},'${nameSafe}')"` : 'disabled'}>
+                            ${active ? '🟢 Resetar' : '⚪ Sem dados'}
+                        </button>
+                    </div>`;
+            }
+
+            const html = `
+                <div style="color:#7A4895;font-size:0.85rem;margin-bottom:16px;">
+                    <strong>${total}</strong> família(s) cadastrada(s) —
+                    <strong style="color:#16a34a;">${comDados}</strong> com atendimento ou cadastro complementar
+                </div>
+                <input type="text" class="enraizados-search" id="enraizadosSearch" placeholder="Filtrar por nome...">
+                <div id="enraizadosList">${rows || '<div class="loading-placeholder">Nenhuma família cadastrada.</div>'}</div>`;
+
+            document.getElementById('adminTabContent').innerHTML = html;
+
+            document.getElementById('enraizadosSearch').addEventListener('input', e => {
+                const q = e.target.value.toLowerCase().trim();
+                document.querySelectorAll('.enraizados-row').forEach(row => {
+                    row.style.display = row.dataset.name.includes(q) ? '' : 'none';
+                });
+            });
+        } catch(e) {
+            document.getElementById('adminTabContent').innerHTML = '<div class="loading-placeholder">Erro ao carregar dados. Tente novamente.</div>';
+        }
+    }
+
+    window.resetarFamilia = async function(motherId, motherName) {
+        showConfirmModal(
+            `Resetar atendimento e cadastro complementar de <strong>${motherName}</strong>?<br>Filhos permanecem cadastrados. Esta ação não pode ser desfeita.`,
+            async () => {
+                const hdrs = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` };
+
+                // Buscar IDs dos atendimentos para deletar os itens
+                const attResp = await fetch(`${SUPABASE_URL}/rest/v1/attendances?select=id&mother_id=eq.${motherId}`, { headers: hdrs });
+                const attendanceIds = attResp.ok ? (await attResp.json()).map(a => a.id) : [];
+
+                // Deletar itens de atendimento e limpar cache de serviços
+                for(const attId of attendanceIds) {
+                    await fetch(`${SUPABASE_URL}/rest/v1/attendance_items?attendance_id=eq.${attId}`, { method:'DELETE', headers: hdrs });
+                    for(const key of Object.keys(servicesCache)) {
+                        if(key.startsWith(`${attId}_`)) delete servicesCache[key];
+                    }
+                }
+
+                // Deletar atendimentos, perfil da mãe e questionário (filhos intocados)
+                await Promise.all([
+                    fetch(`${SUPABASE_URL}/rest/v1/attendances?mother_id=eq.${motherId}`,                          { method:'DELETE', headers: hdrs }),
+                    fetch(`${SUPABASE_URL}/rest/v1/member_profile?member_type=eq.mother&member_id=eq.${motherId}`, { method:'DELETE', headers: hdrs }),
+                    fetch(`${SUPABASE_URL}/rest/v1/questionnaires?mother_id=eq.${motherId}`,                       { method:'DELETE', headers: hdrs })
+                ]);
+
+                // Limpar caches em memória (apenas da mãe)
+                delete profileCache[`mother_${motherId}`];
+                delete questionnaireCache[motherId];
+
+                // Resetar estado ativo se for a mãe em tela
+                if(currentMother && currentMother.id === motherId) {
+                    currentAttendance = null; currentFamilyMember = null;
+                    currentMemberType = null; currentMemberServices = [];
+                    currentQuestionnaire = { id: null, homeless: false, domestic_violence: false, protective_measure: false, children_school: false, serious_illness: false, obs: '' };
+                    document.getElementById('attendanceContent').innerHTML = '<div style="text-align:center;color:#a78bfa;padding:60px;">Selecione um familiar à esquerda</div>';
+                    document.getElementById('btnFinalizar').style.display = 'none';
+                    document.getElementById('btnEditFamily').style.display = 'none';
+                    document.querySelector('.attendance-area').classList.remove('finished');
+                    await loadFamilyTree(motherId);
+                }
+
+                adminCache.families = null; adminCache.organs = null;
+                adminCache.crudFamilies = null; adminCache.enraizados = null;
+
+                showAlertModal(`Dados de <strong>${motherName}</strong> resetados com sucesso!`, true);
+                await loadDadosEnraizados();
+            }
+        );
+    };
+
+    async function loadHomens() {
+        try {
+            const hdrs = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` };
+            const men = await fetch(`${SUPABASE_URL}/rest/v1/men?select=*&order=name`, { headers: hdrs }).then(r => r.json());
+
+            let rows = '';
+            for(const m of men) {
+                const ns = m.name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                rows += `
+                    <div style="background:#faf5ff;margin:10px 0;padding:14px 20px;border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e9d5ff;">
+                        <strong style="color:#2d1b4e;font-size:0.95rem;">${m.name}</strong>
+                        <div style="display:flex;gap:8px;flex-shrink:0;">
+                            <button onclick="window.editHomem(${m.id},'${ns}')" class="btn-primary" style="padding:7px 16px;">✏️ Editar</button>
+                            <button onclick="window.deleteHomem(${m.id},'${ns}')" class="btn-danger" style="padding:7px 16px;">🗑️ Excluir</button>
+                        </div>
+                    </div>`;
+            }
+
+            const html = `
+                <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <span style="color:#7A4895;font-size:0.85rem;"><strong>${men.length}</strong> homem(ns) cadastrado(s)</span>
+                    <button onclick="window.showAddHomemModal()" class="btn-primary">+ Adicionar</button>
+                </div>
+                ${rows || '<div class="loading-placeholder">Nenhum homem cadastrado. Clique em "+ Adicionar" para começar.</div>'}`;
+
+            adminCache.homens = html;
+            document.getElementById('adminTabContent').innerHTML = html;
+        } catch(e) {
+            document.getElementById('adminTabContent').innerHTML = '<div class="loading-placeholder">Erro ao carregar dados. Tente novamente.</div>';
+        }
+    }
+
+    window.showAddHomemModal = function() {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `
+            <div class="modal-container" style="max-width:500px;">
+                <h3>Adicionar Homem</h3>
+                <div class="form-group">
+                    <label>Nome completo *</label>
+                    <input type="text" id="newHomemName" placeholder="Nome do homem">
+                </div>
+                <div class="modal-buttons">
+                    <button id="saveHomemBtn" class="btn-primary">Salvar</button>
+                    <button id="cancelHomemBtn" class="btn-secondary">Cancelar</button>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+        document.getElementById('newHomemName').focus();
+
+        modal.querySelector('#saveHomemBtn').onclick = async () => {
+            const name = document.getElementById('newHomemName').value.trim();
+            if(!name) { showAlertModal('Nome é obrigatório.', false); return; }
+            const hdrs = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/men`, { method: 'POST', headers: hdrs, body: JSON.stringify({ name }) });
+            if(res.ok) {
+                showAlertModal('Homem cadastrado com sucesso!', true);
+                modal.remove();
+                adminCache.homens = null;
+                await loadHomens();
+            } else {
+                const err = await res.text();
+                showAlertModal('Erro ao cadastrar: ' + err, false);
+            }
+        };
+        modal.querySelector('#cancelHomemBtn').onclick = () => modal.remove();
+    };
+
+    window.editHomem = function(id, name) {
+        const modal = document.createElement('div'); modal.className = 'modal-overlay';
+        modal.innerHTML = `
+            <div class="modal-container" style="max-width:500px;">
+                <h3>Editar Homem</h3>
+                <div class="form-group">
+                    <label>Nome completo *</label>
+                    <input type="text" id="editHomemName" value="${name.replace(/"/g, '&quot;')}">
+                </div>
+                <div class="modal-buttons">
+                    <button id="saveEditHomemBtn" class="btn-primary">Salvar Alterações</button>
+                    <button id="cancelEditHomemBtn" class="btn-secondary">Cancelar</button>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+        const input = document.getElementById('editHomemName');
+        input.focus(); input.select();
+
+        modal.querySelector('#saveEditHomemBtn').onclick = async () => {
+            const newName = input.value.trim();
+            if(!newName) { showAlertModal('Nome é obrigatório.', false); return; }
+            const hdrs = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' };
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/men?id=eq.${id}`, { method: 'PATCH', headers: hdrs, body: JSON.stringify({ name: newName }) });
+            if(res.ok) {
+                showAlertModal('Nome atualizado com sucesso!', true);
+                modal.remove();
+                adminCache.homens = null;
+                await loadHomens();
+            } else {
+                showAlertModal('Erro ao atualizar.', false);
+            }
+        };
+        modal.querySelector('#cancelEditHomemBtn').onclick = () => modal.remove();
+    };
+
+    window.deleteHomem = function(id, name) {
+        showConfirmModal(`Excluir <strong>${name}</strong> do cadastro? Esta ação não pode ser desfeita.`, async () => {
+            const hdrs = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` };
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/men?id=eq.${id}`, { method: 'DELETE', headers: hdrs });
+            if(res.ok) {
+                showAlertModal('Homem excluído com sucesso!', true);
+            } else {
+                showAlertModal('Erro ao excluir.', false);
+            }
+            adminCache.homens = null;
+            await loadHomens();
+        });
+    };
+
+    loadAllMothers();
+    loadOrgansAndServices();
+</script>
+</body>
+</html>
